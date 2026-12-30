@@ -40,13 +40,20 @@ document.addEventListener("DOMContentLoaded", () => {
         return worksData.filter(work => work && work.status === "published");
     }
 
-    // Rasio gambar dinamis sesuai PRD
-    function getRatioClass(category) {
-        if (category === "projects") return "ratio-landscape";
-        if (category === "poster" || category === "illustration") return "ratio-portrait";
-        if (category === "social") return "ratio-social";
-        if (category === "logo" || category === "mascot") return "ratio-square";
-        return "ratio-landscape";
+    // Rasio gambar dinamis sesuai field canvas
+    function getRatioClass(canvas) {
+        if (!canvas) return "ratio-square";
+        
+        // Normalize canvas format
+        const c = String(canvas).toLowerCase().trim();
+        
+        if (c === "16:9") return "ratio-landscape";
+        if (c === "9:16") return "ratio-social";
+        if (c === "4:5" || c === "1080:1350") return "ratio-portrait";
+        if (c === "1:1" || c === "1080:1080") return "ratio-square";
+        if (c === "a4" || c === "a3") return "ratio-portrait";
+        
+        return "ratio-square";
     }
 
     function escapeHTML(str) {
@@ -70,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         items.forEach(item => {
             const coverImage = Array.isArray(item.images) && item.images.length > 0 ? item.images[0] : "";
-            const ratioClass = getRatioClass(item.category);
+            const ratioClass = getRatioClass(item.canvas);
             const title = escapeHTML(item.title);
             const year = escapeHTML(item.year);
             const category = escapeHTML(item.category);
@@ -210,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // Animasi pembuka: text scramble/decode berirama (~2.3 detik, ritme tek-tek-tek)
+    // Animasi pembuka: text scramble/decode berirama (2 detik, ritme tek-tek-tek)
     function runHeadlineScramble() {
         const headlineCursor = document.getElementById("headline-cursor");
         const revealCursor = () => {
@@ -230,8 +237,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const UPPER_POOL = "ABCDEFGHJKLMNPRSTUVWXYZ";
         const LOWER_POOL = "abcdefghkmnorstuvwxyz0123456789";
-        const INITIAL_DELAY = 260;  // Scramble awal sebentar sebelum huruf pertama terkunci
-        const LOCK_INTERVAL = 170;  // Satu huruf terkunci tiap ~170ms (total ~2.3 detik untuk 12 huruf)
+        const INITIAL_DELAY = 200;  // Scramble awal sebentar sebelum huruf pertama terkunci
+        const LOCK_INTERVAL = 150;  // Satu huruf terkunci tiap 150ms (200 + 12*150 = tepat 2000ms)
         const STEP_MS = 65;         // Ritme ganti karakter acak (tek-tek-tek)
 
         const words = targets.map(el => el.getAttribute("data-scramble") || "");
@@ -252,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const elapsed = now - startTime;
             const lockedCount = elapsed < INITIAL_DELAY
                 ? 0
-                : Math.min(totalChars, Math.floor((elapsed - INITIAL_DELAY) / LOCK_INTERVAL) + 1);
+                : Math.min(totalChars, Math.floor((elapsed - INITIAL_DELAY) / LOCK_INTERVAL));
 
             const shouldStep = now - lastStepTime >= STEP_MS;
             if (shouldStep) lastStepTime = now;

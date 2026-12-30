@@ -1013,26 +1013,41 @@
                     <div class="field">
                         <label for="field-category" class="mono">KATEGORI</label>
                         <select id="field-category" class="select-field">
-                            <option value="projects">Projects (16:9)</option>
-                            <option value="poster">Poster (A4)</option>
-                            <option value="social">Social (9:16)</option>
-                            <option value="illustration">Illustration (A4)</option>
-                            <option value="logo">Logo (1:1)</option>
-                            <option value="mascot">Mascot (1:1)</option>
+                            <option value="projects">Projects</option>
+                            <option value="poster">Poster</option>
+                            <option value="social">Social</option>
+                            <option value="illustration">Illustration</option>
+                            <option value="logo">Logo</option>
+                            <option value="mascot">Mascot</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="field-canvas" class="mono">UKURAN CANVAS</label>
+                        <select id="field-canvas" class="select-field">
+                            <option value="1:1">1:1 (Square)</option>
+                            <option value="9:16">9:16 (Portrait)</option>
+                            <option value="16:9">16:9 (Landscape)</option>
+                            <option value="4:5">4:5 (Portrait)</option>
+                            <option value="1080:1350">1080:1350 (IG Portrait)</option>
+                            <option value="1080:1080">1080:1080 (IG Square)</option>
+                            <option value="A4">A4 (Portrait)</option>
+                            <option value="A3">A3 (Landscape)</option>
+                            <option value="custom">Custom</option>
                         </select>
                     </div>
                     <div class="field">
                         <label for="field-year" class="mono">TAHUN</label>
                         <input type="text" id="field-year" class="input-field" maxlength="10" placeholder="2026">
                     </div>
-                    <div class="field">
-                        <label for="field-status" class="mono">STATUS</label>
-                        <select id="field-status" class="select-field">
-                            <option value="published">Published</option>
-                            <option value="draft">Draft</option>
-                            <option value="archived">Archived</option>
-                        </select>
-                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="field-status" class="mono">STATUS</label>
+                    <select id="field-status" class="select-field">
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                        <option value="archived">Archived</option>
+                    </select>
                 </div>
 
                 <div class="field">
@@ -1128,6 +1143,7 @@
             const workCancelBtn = document.getElementById("work-cancel-btn");
             const fieldTitle = document.getElementById("field-title");
             const fieldCategory = document.getElementById("field-category");
+            const fieldCanvas = document.getElementById("field-canvas");
             const fieldYear = document.getElementById("field-year");
             const fieldStatus = document.getElementById("field-status");
             const fieldDesc = document.getElementById("field-desc");
@@ -1211,6 +1227,7 @@
                     id: Number(item.id) || idx + 1,
                     title: String(item.title ?? "").trim(),
                     category: VALID_CATEGORIES.includes(item.category) ? item.category : "poster",
+                    canvas: String(item.canvas ?? "1:1").trim(),
                     year: String(item.year ?? new Date().getFullYear()).trim(),
                     status: VALID_STATUSES.includes(item.status) ? item.status : "published",
                     images: rawImages.map(s => String(s).trim()).filter(Boolean),
@@ -1337,6 +1354,7 @@
                     id: index + 1,
                     title: item.title,
                     category: item.category,
+                    canvas: item.canvas,
                     year: item.year,
                     status: item.status,
                     images: item.images,
@@ -1540,6 +1558,7 @@
                             <h3 class="row-title">${escapeHTML(item.title || "(Tanpa judul)")}</h3>
                             <div class="row-meta mono">
                                 <span>${escapeHTML(item.category)}</span>
+                                <span>${escapeHTML(item.canvas)}</span>
                                 <span>${escapeHTML(item.year)}</span>
                                 <span>${item.images.length} GAMBAR</span>
                             </div>
@@ -1955,6 +1974,7 @@
                 workDialogTitle.textContent = "Tambah Karya";
                 fieldTitle.value = "";
                 fieldCategory.value = filterCategory.value !== "all" ? filterCategory.value : "poster";
+                fieldCanvas.value = "1:1";
                 fieldYear.value = String(new Date().getFullYear());
                 fieldStatus.value = filterStatus.value !== "all" ? filterStatus.value : "published";
                 fieldDesc.value = "";
@@ -1971,6 +1991,7 @@
                 workDialogTitle.textContent = "Edit Karya";
                 fieldTitle.value = item.title;
                 fieldCategory.value = item.category;
+                fieldCanvas.value = item.canvas || "1:1";
                 fieldYear.value = item.year;
                 fieldStatus.value = item.status;
                 fieldDesc.value = item.description;
@@ -1997,6 +2018,7 @@
                     id: editingIndex !== null ? works[editingIndex].id : works.length + 1,
                     title,
                     category: fieldCategory.value,
+                    canvas: fieldCanvas.value,
                     year: fieldYear.value.trim() || String(new Date().getFullYear()),
                     status: fieldStatus.value,
                     images: [...draftImages],

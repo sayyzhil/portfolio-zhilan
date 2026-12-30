@@ -469,9 +469,9 @@ body {
     margin-block-end: 0.75rem;
 }
 
-/* Rasio dinamis sesuai PRD */
+/* Rasio dinamis sesuai canvas field */
 .ratio-landscape { aspect-ratio: 16 / 9; }
-.ratio-portrait  { aspect-ratio: 1 / 1.414; }
+.ratio-portrait  { aspect-ratio: 4 / 5; }
 .ratio-social    { aspect-ratio: 9 / 16; }
 .ratio-square    { aspect-ratio: 1 / 1; }
 

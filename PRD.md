@@ -10,7 +10,7 @@ Murni *design showcase* / *Works Archive* (tanpa halaman/section ABOUT & CONTACT
 - Font: JetBrains Mono (judul besar, kategori, & judul karya — nuansa digital archive / mesin tik modern) & Space Mono (label kecil, tahun, indeks angka `00`–`06`).
 - Hover gambar karya: normal `scale(1)` ke zoom-in halus `scale(1.05)`.
 - Aksen gerak ringan (tanpa marquee/ticker tape):
-  - Text scramble/decode berirama (~2.3 detik) pada headline `Works Archive` saat muat awal.
+  - Text scramble/decode berirama (2 detik) pada headline `Works Archive` saat muat awal.
   - Stagger slide-up (~50ms per tab) pada folder-tab kategori `00`–`06`.
   - Blinking cursor `_` berwarna `#8CBCE3` hanya di dua tempat: sebelah brand top bar dan di akhir headline `Works Archive` (muncul setelah scramble selesai).
   - Rotating index stamp lingkaran (inline SVG `<textPath>`, `ZHILAN • WORKS ARCHIVE • 2026 • `) di sisi kanan header, berputar pelan `22s linear infinite`.
