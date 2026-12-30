@@ -1,0 +1,293 @@
+================================================================
+PANDUAN LENGKAP PENGGUNAAN admin.html (LOCAL CMS)
+Portfolio Works Archive — ZHILAN (portfolio-zhilan.my.id)
+================================================================
+
+File ini menjelaskan cara kerja dan langkah penggunaan admin.html
+dari nol sampai perubahanmu tersimpan dan siap tayang di website.
+
+
+----------------------------------------------------------------
+1. APA ITU admin.html?
+----------------------------------------------------------------
+admin.html adalah panel pengelola karya (Local CMS) yang berjalan
+100% di laptopmu tanpa perlu ngoding, tanpa database, dan tanpa
+install software tambahan.
+
+Tugas utamanya:
+- Membaca dan menulis ulang file js/works-data.js secara otomatis.
+- Menyalin gambar yang kamu drag & drop langsung ke images/works/.
+- Mengatur status karya (published / draft / archived).
+- Mengurutkan tampilan karya di galeri lewat drag & drop.
+
+
+----------------------------------------------------------------
+2. SYARAT BROWSER & CARA MEMBUKA
+----------------------------------------------------------------
+Browser yang disarankan:
+- Google Chrome (versi terbaru), ATAU
+- Microsoft Edge (versi terbaru).
+
+Kenapa? Karena kedua browser ini mendukung "File System Access API"
+(fitur yang mengizinkan halaman lokal menyimpan file langsung ke
+folder proyekmu). Jika dibuka di Firefox/Safari, panel tetap jalan
+tapi otomatis memakai Mode Manual (lihat Bagian 9).
+
+Cara membuka:
+1. Buka folder proyek "portfolio-zhilan" di File Explorer.
+2. Klik dua kali file "admin.html" (atau klik kanan -> Open with ->
+   Google Chrome / Microsoft Edge).
+
+
+----------------------------------------------------------------
+3. MENGHUBUNGKAN FOLDER PROYEK (LANGKAH PERTAMA)
+----------------------------------------------------------------
+Saat admin.html pertama kali dibuka:
+1. Klik tombol "HUBUNGKAN FOLDER PROYEK".
+2. Jendela pemilihan folder akan muncul.
+3. Pilih folder UTAMA proyek, yaitu:
+   portfolio-zhilan
+   (Pastikan itu folder induk yang di dalamnya ada index.html,
+    folder css/, js/, dan images/ — BUKAN memilih folder js/ atau
+    images/ langsung.)
+4. Klik "Select Folder".
+5. Jika Chrome/Edge menampilkan popup konfirmasi izin akses seperti
+   "Allow site to edit files?", klik "Edit files" / "Izinkan".
+
+Yang terjadi setelah terhubung:
+- Badge di pojok kiri atas berubah menjadi hijau/biru:
+  "TERHUBUNG: portfolio-zhilan".
+- Panel otomatis membaca isi file js/works-data.js yang sudah ada.
+- Panel otomatis memuat thumbnail gambar dari folder images/works/.
+- Jika folder js/ atau images/works/ belum ada, panel akan
+  membuatkannya secara otomatis.
+
+
+----------------------------------------------------------------
+4. MENGENAL TOMBOL DI TOP BAR (BAGIAN ATAS)
+----------------------------------------------------------------
+Top bar selalu menempel di atas (sticky) selama kamu bekerja:
+
+- ZHILAN / CMS
+  Nama panel lokal.
+
+- Badge Status Folder
+  Menunjukkan apakah folder sudah terhubung ("TERHUBUNG: ..."),
+  belum terhubung ("BELUM TERHUBUNG"), atau sedang memakai mode
+  manual ("MODE MANUAL (UNDUH)").
+
+- Badge "● BELUM DISIMPAN"
+  Muncul otomatis setiap kali kamu menambah, mengedit, menghapus,
+  mengubah status, atau menggeser urutan karya.
+  Kalau kamu mencoba menutup tab browser saat badge ini masih
+  muncul, browser akan memberi peringatan agar perubahanmu tidak
+  hilang.
+
+- LIHAT ARCHIVE ↗
+  Membuka index.html di tab baru untuk melihat tampilan publik.
+  (Ingat: simpan dulu perubahan di CMS sebelum refresh tab archive!)
+
+- GANTI FOLDER
+  Dipakai kalau kamu ingin menghubungkan ulang folder proyek atau
+  berpindah folder.
+
+- SIMPAN (shortcut keyboard: Ctrl + S / Cmd + S)
+  Menulis ulang file js/works-data.js dengan data terbaru dan
+  otomatis menomori ulang ID karya secara berurutan (1, 2, 3, ...).
+
+
+----------------------------------------------------------------
+5. STATISTIK & FILTER KARYA
+----------------------------------------------------------------
+Di bawah top bar terdapat 4 kotak ringkasan:
+- TOTAL     : jumlah seluruh karya di works-data.js.
+- PUBLISHED : karya yang tampil di index.html & dihitung pada
+              angka tengah rotating index stamp.
+- DRAFT     : karya yang masih disimpan sementara (disembunyikan
+              dari publik).
+- ARCHIVED  : karya yang diarsipkan (disembunyikan dari publik).
+
+Di bawahnya ada dua filter dropdown:
+- KATEGORI : ALL, PROJECTS, POSTER, SOCIAL, ILLUSTRATION, LOGO,
+             MASCOT.
+- STATUS   : ALL, PUBLISHED, DRAFT, ARCHIVED.
+
+PENTING:
+Saat kamu sedang memakai filter (KATEGORI bukan ALL atau STATUS
+bukan ALL), fitur ubah urutan tampil (seret ⋮⋮ dan tombol ↑ / ↓)
+sengaja dinonaktifkan sementara agar urutan karya lain yang sedang
+tersembunyi tidak berantakan. Kembalikan kedua filter ke ALL untuk
+mengubah urutan.
+
+
+----------------------------------------------------------------
+6. MENAMBAH & MENGEDIT KARYA (+ TAMBAH KARYA / EDIT)
+----------------------------------------------------------------
+Klik "+ TAMBAH KARYA" (atau tombol "EDIT" di salah satu baris).
+Sebuah jendela form akan muncul dengan kolom:
+
+1. JUDUL KARYA * (Wajib diisi)
+   Judul yang akan tampil di kartu galeri dan modal detail karya.
+
+2. KATEGORI
+   Pilihan kategori sekaligus menentukan rasio frame di index.html:
+   - Projects     : Landscape (16:9)
+   - Poster       : Portrait A4 (1:1.414)
+   - Social       : Portrait vertikal (9:16)
+   - Illustration : Portrait A4 (1:1.414)
+   - Logo         : Kotak (1:1)
+   - Mascot       : Kotak (1:1)
+
+3. TAHUN
+   Default otomatis tahun berjalan (bisa diganti bebas, misal 2024).
+
+4. STATUS
+   - Published : TAMPIL di website publik (index.html).
+   - Draft     : DISEMBUNYIKAN dari publik (masih dikerjakan).
+   - Archived  : DISEMBUNYIKAN dari publik (arsip lama).
+
+5. DESKRIPSI
+   Cerita singkat konsep, peran, atau media karya. Akan tampil di
+   pop-up detail saat pengunjung mengklik kartu karya.
+   (Boleh dikosongkan.)
+
+6. GAMBAR KARYA (DRAG & DROP UPLOAD)
+   - Seret 1 atau beberapa gambar sekaligus (.webp, .jpg, .jpeg,
+     .png, .gif, .avif) dari File Explorer ke kotak putus-putus.
+   - Atau klik kotak tersebut untuk memilih file lewat jendela biasa.
+
+   Yang terjadi secara otomatis saat gambar dijatuhkan:
+   - File LANGSUNG tersalin ke folder images/works/.
+   - Nama file dirapikan otomatis (huruf kecil, spasi jadi tanda "-",
+     simbol aneh dibuang). Contoh: "Poster Baru (Final).png" ->
+     "poster-baru-final.png".
+   - Jika sudah ada file dengan nama sama di images/works/, nama
+     baru otomatis ditambah angka (-2, -3, dst.) agar file lama
+     tidak tertimpa.
+   - Preview gambar langsung muncul di bawah kotak upload.
+
+   Mengatur gambar di dalam form:
+   - Gambar PALING KIRI otomatis berlabel "COVER" dan dipakai
+     sebagai thumbnail utama di galeri depan.
+   - Tombol "←" / "→" memindahkan urutan slide (gambar berikutnya
+     akan bisa di-swipe pengunjung di modal detail).
+   - Tombol "×" melepas gambar dari karya ini. (File gambar asli
+     di folder images/works/ TIDAK ikut terhapus agar tetap aman.)
+
+7. SIMPAN KARYA vs SIMPAN (PENTING!)
+   - Klik "SIMPAN KARYA" di dalam form hanya menyimpan perubahan ke
+     daftar sementara di memori browser (karya baru otomatis
+     diletakkan di posisi paling atas).
+   - Untuk benar-benar menulis perubahan ke file js/works-data.js,
+     kamu WAJIB klik tombol "SIMPAN" biru di top bar (atau tekan
+     Ctrl + S) sampai badge "● BELUM DISIMPAN" menghilang!
+
+   Tombol "← BACK" atau "BATAL" menutup form tanpa mengubah daftar.
+
+
+----------------------------------------------------------------
+7. MENGELOLA DAFTAR KARYA (URUTAN, STATUS, HAPUS)
+----------------------------------------------------------------
+Setiap baris di daftar karya memiliki kontrol berikut:
+
+- Handle Seret "⋮⋮" (Drag & Drop Reorder)
+  Tekan & tahan tombol "⋮⋮", lalu geser naik/turun. Akan muncul
+  garis penanda berwarna biru-hitam di celah posisi tujuan. Lepas
+  untuk memindahkan. (Tekan tombol keyboard Esc untuk membatalkan
+  selama sedang menyeret.)
+
+- Tombol "↑" dan "↓"
+  Alternatif cepat untuk menggeser posisi karya naik/turun satu
+  langkah (mudah dipakai dengan klik, keyboard, maupun layar sentuh).
+
+- Dropdown Status Cepat (PUBLISHED / DRAFT / ARCHIVED)
+  Kamu bisa mengganti status langsung dari baris karya tanpa perlu
+  membuka jendela Edit. Warna kotak langsung berubah (biru untuk
+  Published, abu-abu untuk Draft, garis putus-putus untuk Archived).
+
+- Tombol "EDIT"
+  Membuka ulang form untuk mengubah judul, deskripsi, gambar, dsb.
+
+- Tombol "HAPUS"
+  Membuka jendela konfirmasi sebelum menghapus.
+  Catatan: Hanya data karya yang dihapus dari js/works-data.js.
+  File gambar fisiknya di images/works/ TIDAK ikut terhapus.
+
+- Keterangan "MISSING" pada thumbnail
+  Artinya nama file gambar tercatat di js/works-data.js, tetapi
+  file fisiknya tidak ditemukan di folder images/works/. Periksa
+  apakah file tersebut terhapus atau namanya berubah.
+
+
+----------------------------------------------------------------
+8. ALUR KERJA HARIAN (RINGKASAN CEPAT)
+----------------------------------------------------------------
+1. Buka admin.html di Chrome / Edge.
+2. Klik "HUBUNGKAN FOLDER PROYEK" -> pilih folder portfolio-zhilan.
+3. Tambah / edit / hapus / ubah status / geser urutan karya.
+4. Klik "SIMPAN" (atau tekan Ctrl + S).
+5. Pastikan muncul notifikasi:
+   "✓ Tersimpan ke js/works-data.js (X karya)".
+6. Klik "LIHAT ARCHIVE ↗" (atau refresh index.html) untuk mengecek
+   tampilan galeri dan angka di tengah rotating stamp.
+
+
+----------------------------------------------------------------
+9. MODE MANUAL (JIKA PAKAI FIREFOX / SAFARI)
+----------------------------------------------------------------
+Jika browser tidak mendukung File System Access API:
+1. Akan muncul banner peringatan di bagian atas.
+2. Kamu tetap bisa mengedit lewat "IMPORT WORKS-DATA.JS" (pilih
+   file js/works-data.js secara manual) atau "MULAI DARI KOSONG".
+3. Setelah selesai mengedit, tombol di top bar akan bertuliskan
+   "UNDUH JS". Klik untuk mengunduh works-data.js terbaru, lalu
+   salin dan timpa file js/works-data.js di folder proyekmu.
+4. Untuk gambar yang di-drag & drop di mode manual, salin file
+   gambarnya secara manual ke dalam folder images/works/.
+
+
+----------------------------------------------------------------
+10. MENAIKKAN PERUBAHAN KE WEBSITE ONLINE (GITHUB / VERCEL)
+----------------------------------------------------------------
+admin.html hanya menyimpan perubahan di komputermu (lokal).
+Setelah selesai menyimpan di admin.html dan sudah dicek rapi di
+index.html, jangan lupa push ke GitHub agar website online
+(portfolio-zhilan.my.id) ikut ter-update:
+
+   git add js/works-data.js images/works/
+   git commit -m "Update karya baru"
+   git push
+
+(Tips: kalau ada file gambar lama di images/works/ yang sudah tidak
+terpakai lagi di karya mana pun, kamu boleh menghapusnya manual
+kapan saja supaya ukuran repo tetap ringan.)
+
+
+----------------------------------------------------------------
+11. TROUBLESHOOTING SINGKAT
+----------------------------------------------------------------
+- "Tombol HUBUNGKAN FOLDER PROYEK tidak bisa diklik"
+  -> Kamu sedang tidak memakai Chrome/Edge (misal Safari/Firefox).
+     Pindah ke Chrome atau Edge versi terbaru.
+
+- "Sudah klik SIMPAN KARYA tapi index.html belum berubah"
+  -> Jangan lupa klik tombol "SIMPAN" di top bar kanan atas (atau
+     Ctrl + S). Pastikan badge "● BELUM DISIMPAN" sudah hilang.
+
+- "Karya sudah ditambah tapi tidak muncul di index.html"
+  -> Cek statusnya! index.html HANYA menampilkan karya berstatus
+     "PUBLISHED". Karya "DRAFT" dan "ARCHIVED" sengaja disembunyikan.
+
+- "Tampilan index.html masih seperti yang lama"
+  -> Lakukan hard refresh (Ctrl + Shift + R atau Cmd + Shift + R)
+     untuk membersihkan cache browser.
+
+- "Gagal menggeser urutan karya (tombol ⋮⋮, ↑, ↓ abu-abu)"
+  -> Pastikan dropdown filter KATEGORI dan STATUS sama-sama di "ALL".
+
+- "Ingin menyembunyikan karya sementara tanpa menghapusnya"
+  -> Ubah dropdown statusnya ke "DRAFT" atau "ARCHIVED", lalu klik
+     "SIMPAN". Karya akan langsung hilang dari index.html dan angka
+     rotating stamp ikut berkurang, tapi datanya tetap tersimpan.
+
+================================================================

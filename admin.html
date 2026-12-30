@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZHILAN — Local CMS</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           VARIABEL WARNA & FONT (SELARAS PRD)
+           ========================================= */
+        :root {
+            --bg-paper: #F9F9F9;
+            --bg-surface: #FFFFFF;
+            --text-ink: #1A1A1A;
+            --text-muted: #595959;
+            --accent-blue: #8CBCE3;
+            --accent-grey: #EAEAEA;
+            --border-color: #D4D4D4;
+            --danger: #B42318;
+            --danger-bg: #FEECEB;
+
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-mono: 'Space Mono', monospace;
+
+            --topbar-height: 3.25rem;
+            --max-width: 1200px;
+            --gutter: clamp(1rem, 3vw, 2rem);
+            --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+            /* Drop marker variables */
+            --drop-marker-color: #8CBCE3;
+            --drop-marker-border: #1A1A1A;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: var(--bg-paper);
+        }
+
+        body {
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            font-family: var(--font-serif);
+            line-height: 1.5;
+            min-block-size: 100dvh;
+        }
+
+        html.is-dragging,
+        html.is-dragging * {
+            cursor: grabbing !important;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--text-ink);
+            outline-offset: 2px;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .sr-only {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        /* =========================================
+           BUTTONS (CRISP BLUE SLIDE-UP)
+           ========================================= */
+        .btn {
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-block-size: 2.35rem;
+            padding: 0.45rem 0.9rem;
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            border: 1px solid var(--text-ink);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: var(--accent-blue);
+            transform: translateY(100%);
+            transition: transform 0.22s var(--slide-ease);
+            z-index: -1;
+        }
+
+        .btn:hover:not(:disabled)::before,
+        .btn:focus-visible:not(:disabled)::before {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--text-ink);
+            color: var(--bg-paper);
+        }
+
+        .btn-primary::before {
+            background-color: var(--accent-blue);
+        }
+
+        .btn-primary:hover:not(:disabled),
+        .btn-primary:focus-visible:not(:disabled) {
+            color: var(--text-ink);
+        }
+
+        .btn-blue {
+            background-color: var(--accent-blue);
+            color: var(--text-ink);
+            font-weight: 700;
+        }
+
+        .btn-blue::before {
+            background-color: var(--text-ink);
+        }
+
+        .btn-blue:hover:not(:disabled),
+        .btn-blue:focus-visible:not(:disabled) {
+            color: var(--bg-paper);
+        }
+
+        .btn-danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger::before {
+            background-color: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled),
+        .btn-danger:focus-visible:not(:disabled) {
+            color: #FFFFFF;
+        }
+
+        .btn-sm {
+            min-block-size: 2rem;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.68rem;
+        }
+
+        /* =========================================
+           STICKY TOP BAR
+           ========================================= */
+        .topbar {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 100;
+            background-color: var(--bg-paper);
+            border-block-end: 1px solid var(--text-ink);
+        }
+
+        .topbar-inner {
+            max-inline-size: var(--max-width);
+            margin-inline: auto;
+            min-block-size: var(--topbar-height);
+            padding: 0.5rem var(--gutter);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .topbar-left,
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .brand {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding-block-end: 0.15rem;
+            border-block-end: 2px solid var(--accent-blue);
+        }
+
+        .folder-badge {
+            padding: 0.25rem 0.55rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--accent-grey);
+            color: var(--text-muted);
+        }
+
+        .folder-badge.connected {
+            border-color: var(--text-ink);
+            background-color: var(--accent-blue);
+            color: var(--text-ink);
+            font-weight: 700;
+        }
+
+        .dirty-badge {
+            padding: 0.25rem 0.55rem;
+            border: 1px solid var(--text-ink);
+            background-color: var(--text-ink);
+            color: var(--bg-paper);
+        }
+
+        .dirty-badge[hidden] {
+            display: none;
+        }
+
+        /* =========================================
+           MAIN CONTAINER
+           ========================================= */
+        .container {
+            max-inline-size: var(--max-width);
+            margin-inline: auto;
+            padding: clamp(1.25rem, 3vw, 2rem) var(--gutter) 4rem;
+        }
+
+        .banner {
+            padding: 0.85rem 1rem;
+            margin-block-end: 1.5rem;
+            border: 1px solid var(--text-ink);
+            background-color: var(--bg-surface);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .banner-warn {
+            background-color: var(--danger-bg);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .banner[hidden] {
+            display: none;
+        }
+
+        /* =========================================
+           CONNECT PANEL (EMPTY STATE)
+           ========================================= */
+        .connect-panel {
+            border: 1px solid var(--text-ink);
+            background-color: var(--bg-surface);
+            padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem);
+            text-align: center;
+            max-inline-size: 680px;
+            margin: 2.5rem auto;
+        }
+
+        .connect-panel[hidden] {
+            display: none;
+        }
+
+        .connect-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-block: 0.75rem 1rem;
+        }
+
+        .connect-desc {
+            color: var(--text-muted);
+            max-inline-size: 50ch;
+            margin: 0 auto 1.75rem;
+            font-size: 1rem;
+            line-height: 1.65;
+        }
+
+        .connect-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .fallback-hint {
+            margin-block-start: 1.5rem;
+            padding-block-start: 1.25rem;
+            border-block-start: 1px dotted var(--border-color);
+            color: var(--text-muted);
+        }
+
+        /* =========================================
+           CMS WORKSPACE
+           ========================================= */
+        .cms-workspace[hidden] {
+            display: none;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-block-end: 1.5rem;
+        }
+
+        .stat-card {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            padding: 0.85rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        .stat-value {
+            font-family: var(--font-serif);
+            font-size: 1.75rem;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+        }
+
+        /* Filter & Action Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-block-end: 1rem;
+            margin-block-end: 1rem;
+            border-block-end: 1px solid var(--text-ink);
+        }
+
+        .filters-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .filter-group label {
+            color: var(--text-muted);
+        }
+
+        .select-field,
+        .input-field,
+        .textarea-field {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid var(--text-ink);
+            background-color: var(--bg-surface);
+            color: var(--text-ink);
+            inline-size: 100%;
+        }
+
+        .textarea-field {
+            font-family: var(--font-serif);
+            font-size: 0.98rem;
+            line-height: 1.6;
+            resize: vertical;
+            min-block-size: 6rem;
+        }
+
+        .reorder-hint {
+            color: var(--text-muted);
+            margin-block-end: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* =========================================
+           WORKS LIST & DRAG-AND-DROP REORDER
+           ========================================= */
+        .works-list {
+            position: relative;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            padding: 0.25rem 0;
+        }
+
+        /* Fixed drop marker line (sesuai Modern Web Guidance) */
+        .works-list[data-drop]::before,
+        .works-list[data-drop]::after {
+            content: '';
+            position: fixed;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .works-list[data-drop]::after {
+            inset-inline-start: var(--drop-x, 0px);
+            inset-block-start: var(--drop-y, 0px);
+            inline-size: var(--drop-w, 0px);
+            block-size: 3px;
+            background-color: var(--drop-marker-border);
+            transform: translateY(-50%);
+        }
+
+        .works-list[data-drop]::before {
+            inset-inline-start: calc(var(--drop-x, 0px) - 5px);
+            inset-block-start: var(--drop-y, 0px);
+            inline-size: 10px;
+            block-size: 10px;
+            border: 2px solid var(--drop-marker-border);
+            background-color: var(--drop-marker-color);
+            transform: translateY(-50%);
+        }
+
+        .work-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: auto auto 68px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            scroll-margin: 5rem;
+        }
+
+        .work-row:hover {
+            border-color: var(--text-ink);
+        }
+
+        .work-row.is-dragging {
+            z-index: 150;
+            scale: 1.01;
+            box-shadow: 0 10px 24px rgb(26 26 26 / 0.16);
+            border-color: var(--text-ink);
+            pointer-events: none;
+        }
+
+        .work-row:has(.drag-handle:focus-visible) {
+            outline: 2px solid var(--text-ink);
+            outline-offset: 2px;
+        }
+
+        .drag-handle {
+            appearance: none;
+            background: var(--accent-grey);
+            border: 1px solid var(--border-color);
+            color: var(--text-ink);
+            inline-size: 2rem;
+            block-size: 2.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: grab;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .drag-handle:is(:hover, :focus-visible):not(:disabled) {
+            background-color: var(--accent-blue);
+            border-color: var(--text-ink);
+        }
+
+        .drag-handle:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .row-index {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            min-inline-size: 1.6rem;
+            text-align: center;
+        }
+
+        .row-thumb {
+            inline-size: 68px;
+            block-size: 68px;
+            border: 1px solid var(--border-color);
+            background-color: var(--accent-grey);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+        }
+
+        .row-thumb img {
+            inline-size: 100%;
+            block-size: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .row-info {
+            min-inline-size: 0;
+        }
+
+        .row-title {
+            font-size: 1.2rem;
+            font-weight: 400;
+            line-height: 1.2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-block-end: 0.3rem;
+        }
+
+        .row-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            justify-content: flex-end;
+        }
+
+        .status-select {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.35rem 0.5rem;
+            min-block-size: 2rem;
+            border: 1px solid var(--text-ink);
+            cursor: pointer;
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+        }
+
+        .status-select[data-status="published"] {
+            background-color: var(--accent-blue);
+            font-weight: 700;
+        }
+
+        .status-select[data-status="draft"] {
+            background-color: var(--accent-grey);
+        }
+
+        .status-select[data-status="archived"] {
+            background-color: var(--bg-paper);
+            color: var(--text-muted);
+            border-style: dashed;
+        }
+
+        .empty-list {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            border: 1px dotted var(--border-color);
+            color: var(--text-muted);
+        }
+
+        /* =========================================
+           MODAL DIALOG (FORM & HAPUS)
+           ========================================= */
+        .cms-dialog {
+            margin: auto;
+            inline-size: min(680px, calc(100% - 2rem));
+            max-block-size: calc(100dvh - 2rem);
+            padding: 0;
+            border: 1px solid var(--text-ink);
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            overflow-y: auto;
+        }
+
+        .cms-dialog-sm {
+            inline-size: min(440px, calc(100% - 2rem));
+        }
+
+        .cms-dialog:modal {
+            overscroll-behavior: contain;
+        }
+
+        .cms-dialog::backdrop {
+            background-color: rgb(26 26 26 / 0.5);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        .dialog-header {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 1.25rem;
+            background-color: var(--bg-paper);
+            border-block-end: 1px solid var(--text-ink);
+        }
+
+        .dialog-title {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .dialog-body {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .field label {
+            color: var(--text-ink);
+        }
+
+        /* Drag & Drop Upload Zone */
+        .dropzone {
+            border: 2px dashed var(--text-ink);
+            background-color: var(--bg-surface);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .dropzone:hover,
+        .dropzone.is-dragover {
+            background-color: var(--accent-blue);
+        }
+
+        .dropzone-sub {
+            color: var(--text-muted);
+            margin-block-start: 0.3rem;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+        }
+
+        .dropzone:hover .dropzone-sub,
+        .dropzone.is-dragover .dropzone-sub {
+            color: var(--text-ink);
+        }
+
+        /* Preview Gambar dalam Form */
+        .form-images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .form-img-card {
+            border: 1px solid var(--text-ink);
+            background-color: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-img-preview {
+            aspect-ratio: 1 / 1;
+            background-color: var(--accent-grey);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            padding: 0.25rem;
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .form-img-preview img {
+            inline-size: 100%;
+            block-size: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cover-tag {
+            position: absolute;
+            inset-block-start: 0.25rem;
+            inset-inline-start: 0.25rem;
+            background-color: var(--accent-blue);
+            border: 1px solid var(--text-ink);
+            color: var(--text-ink);
+            padding: 0.1rem 0.3rem;
+            font-family: var(--font-mono);
+            font-size: 0.58rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .form-img-name {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            padding: 0.3rem 0.4rem;
+            border-block-start: 1px dotted var(--border-color);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-muted);
+        }
+
+        .form-img-actions {
+            display: flex;
+            border-block-start: 1px solid var(--border-color);
+        }
+
+        .img-act-btn {
+            flex: 1;
+            appearance: none;
+            background: var(--bg-paper);
+            border: none;
+            border-inline-end: 1px solid var(--border-color);
+            padding: 0.3rem 0;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            cursor: pointer;
+            color: var(--text-ink);
+        }
+
+        .img-act-btn:last-child {
+            border-inline-end: none;
+        }
+
+        .img-act-btn:hover:not(:disabled) {
+            background-color: var(--accent-blue);
+        }
+
+        .img-act-btn.del:hover {
+            background-color: var(--danger);
+            color: #FFFFFF;
+        }
+
+        .img-act-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .dialog-footer {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            padding: 0.85rem 1.25rem;
+            border-block-start: 1px solid var(--border-color);
+            background-color: var(--bg-paper);
+        }
+
+        /* =========================================
+           TOAST STATUS
+           ========================================= */
+        .toast {
+            position: fixed;
+            inset-block-end: 1.25rem;
+            inset-inline-start: 50%;
+            transform: translateX(-50%);
+            z-index: 300;
+            padding: 0.65rem 1.15rem;
+            background-color: var(--text-ink);
+            color: var(--bg-paper);
+            border: 1px solid var(--text-ink);
+            box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+            max-inline-size: calc(100% - 2rem);
+            text-align: center;
+        }
+
+        .toast.is-blue {
+            background-color: var(--accent-blue);
+            color: var(--text-ink);
+            font-weight: 700;
+        }
+
+        .toast.is-error {
+            background-color: var(--danger);
+            color: #FFFFFF;
+            border-color: var(--danger);
+        }
+
+        .toast[hidden] {
+            display: none;
+        }
+
+        /* =========================================
+           RESPONSIVE
+           ========================================= */
+        @media (max-width: 820px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .work-row {
+                grid-template-columns: auto 56px minmax(0, 1fr);
+            }
+
+            .row-index {
+                display: none;
+            }
+
+            .row-thumb {
+                inline-size: 56px;
+                block-size: 56px;
+            }
+
+            .row-actions {
+                grid-column: 1 / -1;
+                justify-content: flex-start;
+                padding-block-start: 0.5rem;
+                border-block-start: 1px dotted var(--border-color);
+            }
+
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Live region untuk aksesibilitas reorder -->
+    <div id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Sticky Top Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <span class="brand">ZHILAN / CMS</span>
+                <span id="folder-badge" class="folder-badge mono">BELUM TERHUBUNG</span>
+                <span id="dirty-badge" class="dirty-badge mono" hidden>● BELUM DISIMPAN</span>
+            </div>
+            <div class="topbar-right">
+                <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-sm">LIHAT ARCHIVE ↗</a>
+                <button type="button" id="reconnect-btn" class="btn btn-sm" hidden>GANTI FOLDER</button>
+                <button type="button" id="save-btn" class="btn btn-blue btn-sm" disabled>SIMPAN</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Banner peringatan kompatibilitas browser -->
+        <div id="compat-banner" class="banner banner-warn mono" hidden>
+            <span>Browser ini belum mendukung File System Access API. Gunakan Chrome atau Edge terbaru untuk simpan &amp; upload langsung ke folder proyek.</span>
+        </div>
+
+        <!-- Panel Awal: Hubungkan Folder -->
+        <section id="connect-panel" class="connect-panel">
+            <p class="mono" style="color: var(--text-muted);">LOCAL CONTENT MANAGER</p>
+            <h1 class="connect-title">Kelola Karya Tanpa Ngoding</h1>
+            <p class="connect-desc">
+                Hubungkan folder proyek <strong>portfolio-zhilan</strong> untuk membaca &amp; menyimpan
+                <code>js/works-data.js</code> secara otomatis, mengunggah gambar langsung ke
+                <code>images/works/</code>, mengatur status, dan mengurutkan tampilan karya.
+            </p>
+            <div class="connect-actions">
+                <button type="button" id="connect-btn" class="btn btn-primary">HUBUNGKAN FOLDER PROYEK</button>
+            </div>
+            <div class="fallback-hint">
+                <p class="mono" style="margin-block-end: 0.6rem;">ATAU MODE MANUAL (TANPA AKSES FOLDER)</p>
+                <div class="connect-actions">
+                    <label class="btn btn-sm" for="import-file-input">IMPORT WORKS-DATA.JS</label>
+                    <input type="file" id="import-file-input" accept=".js,.json" hidden>
+                    <button type="button" id="start-empty-btn" class="btn btn-sm">MULAI DARI KOSONG</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workspace CMS -->
+        <section id="cms-workspace" class="cms-workspace" hidden>
+            <!-- Statistik -->
+            <div class="stats-bar" aria-label="Ringkasan Karya">
+                <div class="stat-card">
+                    <span class="stat-label mono">TOTAL</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label mono">PUBLISHED</span>
+                    <span class="stat-value" id="stat-published">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label mono">DRAFT</span>
+                    <span class="stat-value" id="stat-draft">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label mono">ARCHIVED</span>
+                    <span class="stat-value" id="stat-archived">0</span>
+                </div>
+            </div>
+
+            <!-- Filter & Tombol Tambah -->
+            <div class="toolbar">
+                <div class="filters-wrap">
+                    <div class="filter-group">
+                        <label for="filter-category" class="mono">KATEGORI</label>
+                        <select id="filter-category" class="select-field">
+                            <option value="all">ALL</option>
+                            <option value="projects">PROJECTS</option>
+                            <option value="poster">POSTER</option>
+                            <option value="social">SOCIAL</option>
+                            <option value="illustration">ILLUSTRATION</option>
+                            <option value="logo">LOGO</option>
+                            <option value="mascot">MASCOT</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-status" class="mono">STATUS</label>
+                        <select id="filter-status" class="select-field">
+                            <option value="all">ALL</option>
+                            <option value="published">PUBLISHED</option>
+                            <option value="draft">DRAFT</option>
+                            <option value="archived">ARCHIVED</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" id="add-btn" class="btn btn-blue">+ TAMBAH KARYA</button>
+            </div>
+
+            <div class="reorder-hint mono">
+                <span id="reorder-hint-text">SERET ⋮⋮ ATAU GUNAKAN ↑ ↓ UNTUK UBAH URUTAN TAMPIL</span>
+                <span id="visible-count">0 DITAMPILKAN</span>
+            </div>
+
+            <!-- Daftar Karya -->
+            <ul id="works-list" class="works-list" aria-label="Daftar Karya Portfolio"></ul>
+        </section>
+    </main>
+
+    <!-- Dialog Tambah / Edit Karya -->
+    <dialog id="work-dialog" class="cms-dialog" aria-labelledby="work-dialog-title">
+        <form id="work-form" novalidate>
+            <div class="dialog-header">
+                <h2 id="work-dialog-title" class="dialog-title">Tambah Karya</h2>
+                <button type="button" id="work-dialog-close" class="btn btn-sm">← BACK</button>
+            </div>
+
+            <div class="dialog-body">
+                <div class="field">
+                    <label for="field-title" class="mono">JUDUL KARYA *</label>
+                    <input type="text" id="field-title" class="input-field" required placeholder="Contoh: Poster Kebebasan Pers">
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="field-category" class="mono">KATEGORI</label>
+                        <select id="field-category" class="select-field">
+                            <option value="projects">Projects (16:9)</option>
+                            <option value="poster">Poster (A4)</option>
+                            <option value="social">Social (9:16)</option>
+                            <option value="illustration">Illustration (A4)</option>
+                            <option value="logo">Logo (1:1)</option>
+                            <option value="mascot">Mascot (1:1)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="field-year" class="mono">TAHUN</label>
+                        <input type="text" id="field-year" class="input-field" maxlength="10" placeholder="2026">
+                    </div>
+                    <div class="field">
+                        <label for="field-status" class="mono">STATUS</label>
+                        <select id="field-status" class="select-field">
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                            <option value="archived">Archived</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="field-desc" class="mono">DESKRIPSI</label>
+                    <textarea id="field-desc" class="textarea-field" placeholder="Cerita singkat konsep, peran, atau media karya..."></textarea>
+                </div>
+
+                <div class="field">
+                    <span class="mono">GAMBAR KARYA (OTOMATIS DISALIN KE <code>images/works/</code>)</span>
+                    <div id="image-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Unggah gambar dengan drag and drop atau klik">
+                        <div class="mono" style="font-weight: 700;">DRAG &amp; DROP GAMBAR DI SINI</div>
+                        <div class="dropzone-sub">atau klik untuk pilih file (.webp, .jpg, .png, .avif)</div>
+                        <input type="file" id="image-file-input" accept="image/*" multiple hidden>
+                    </div>
+                    <div id="form-images-grid" class="form-images-grid" aria-label="Daftar gambar karya"></div>
+                </div>
+            </div>
+
+            <div class="dialog-footer">
+                <button type="button" id="work-cancel-btn" class="btn">BATAL</button>
+                <button type="submit" class="btn btn-primary" id="work-submit-btn">SIMPAN KARYA</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Dialog Konfirmasi Hapus -->
+    <dialog id="delete-dialog" class="cms-dialog cms-dialog-sm" aria-labelledby="delete-dialog-title">
+        <div class="dialog-header">
+            <h2 id="delete-dialog-title" class="dialog-title">Hapus Karya?</h2>
+        </div>
+        <div class="dialog-body">
+            <p id="delete-message">Karya ini akan dihapus dari daftar (file gambar di <code>images/works/</code> tetap aman).</p>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" id="delete-cancel-btn" class="btn" autofocus>BATAL</button>
+            <button type="button" id="delete-confirm-btn" class="btn btn-danger">HAPUS</button>
+        </div>
+    </dialog>
+
+    <!-- Toast -->
+    <div id="toast" class="toast mono" role="status" aria-live="polite" hidden></div>
+
+    <script>
+        (() => {
+            const VALID_CATEGORIES = ["projects", "poster", "social", "illustration", "logo", "mascot"];
+            const VALID_STATUSES = ["published", "draft", "archived"];
+            const SUPPORTS_FS = typeof window.showDirectoryPicker === "function";
+
+            // State utama
+            let rootDirHandle = null;
+            let jsDirHandle = null;
+            let worksImagesDirHandle = null;
+            let mode = "none"; // "fs" | "manual"
+            let works = [];
+            let isDirty = false;
+            let editingIndex = null;
+            let deletingIndex = null;
+            let draftImages = [];
+            const blobUrlCache = new Map(); // path -> objectURL
+            let toastTimer = null;
+            let liveTimer = null;
+
+            // Referensi DOM
+            const folderBadge = document.getElementById("folder-badge");
+            const dirtyBadge = document.getElementById("dirty-badge");
+            const reconnectBtn = document.getElementById("reconnect-btn");
+            const saveBtn = document.getElementById("save-btn");
+            const compatBanner = document.getElementById("compat-banner");
+            const connectPanel = document.getElementById("connect-panel");
+            const connectBtn = document.getElementById("connect-btn");
+            const importFileInput = document.getElementById("import-file-input");
+            const startEmptyBtn = document.getElementById("start-empty-btn");
+            const cmsWorkspace = document.getElementById("cms-workspace");
+
+            const statTotal = document.getElementById("stat-total");
+            const statPublished = document.getElementById("stat-published");
+            const statDraft = document.getElementById("stat-draft");
+            const statArchived = document.getElementById("stat-archived");
+
+            const filterCategory = document.getElementById("filter-category");
+            const filterStatus = document.getElementById("filter-status");
+            const addBtn = document.getElementById("add-btn");
+            const reorderHintText = document.getElementById("reorder-hint-text");
+            const visibleCount = document.getElementById("visible-count");
+            const worksList = document.getElementById("works-list");
+            const liveRegion = document.getElementById("live-region");
+            const toastEl = document.getElementById("toast");
+
+            const workDialog = document.getElementById("work-dialog");
+            const workForm = document.getElementById("work-form");
+            const workDialogTitle = document.getElementById("work-dialog-title");
+            const workDialogClose = document.getElementById("work-dialog-close");
+            const workCancelBtn = document.getElementById("work-cancel-btn");
+            const fieldTitle = document.getElementById("field-title");
+            const fieldCategory = document.getElementById("field-category");
+            const fieldYear = document.getElementById("field-year");
+            const fieldStatus = document.getElementById("field-status");
+            const fieldDesc = document.getElementById("field-desc");
+            const imageDropzone = document.getElementById("image-dropzone");
+            const imageFileInput = document.getElementById("image-file-input");
+            const formImagesGrid = document.getElementById("form-images-grid");
+
+            const deleteDialog = document.getElementById("delete-dialog");
+            const deleteMessage = document.getElementById("delete-message");
+            const deleteCancelBtn = document.getElementById("delete-cancel-btn");
+            const deleteConfirmBtn = document.getElementById("delete-confirm-btn");
+
+            if (!SUPPORTS_FS) {
+                compatBanner.hidden = false;
+                connectBtn.disabled = true;
+            }
+
+            // Guard unsaved changes saat tab ditutup
+            window.addEventListener("beforeunload", e => {
+                if (isDirty) {
+                    e.preventDefault();
+                    e.returnValue = "";
+                }
+            });
+
+            // Shortcut Ctrl+S / Cmd+S untuk simpan
+            window.addEventListener("keydown", e => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+                    if (mode !== "none" && !saveBtn.disabled) {
+                        e.preventDefault();
+                        saveWorksData();
+                    }
+                }
+            });
+
+            function showToast(msg, variant = "default") {
+                clearTimeout(toastTimer);
+                toastEl.textContent = msg;
+                toastEl.className = "toast mono";
+                if (variant === "blue") toastEl.classList.add("is-blue");
+                if (variant === "error") toastEl.classList.add("is-error");
+                toastEl.hidden = false;
+                toastTimer = setTimeout(() => {
+                    toastEl.hidden = true;
+                }, 3200);
+            }
+
+            function announce(text, delay = 100) {
+                clearTimeout(liveTimer);
+                liveRegion.textContent = "";
+                liveTimer = setTimeout(() => {
+                    liveRegion.textContent = text;
+                }, delay);
+            }
+
+            function setDirty(flag) {
+                isDirty = flag;
+                dirtyBadge.hidden = !flag;
+            }
+
+            function clearBlobCache() {
+                blobUrlCache.forEach(url => URL.revokeObjectURL(url));
+                blobUrlCache.clear();
+            }
+
+            function escapeHTML(str) {
+                return String(str ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            // Normalisasi struktur item karya
+            function normalizeWork(item, idx) {
+                const rawImages = Array.isArray(item.images)
+                    ? item.images
+                    : (typeof item.image === "string" && item.image ? [item.image] : []);
+                return {
+                    id: Number(item.id) || idx + 1,
+                    title: String(item.title ?? "").trim(),
+                    category: VALID_CATEGORIES.includes(item.category) ? item.category : "poster",
+                    year: String(item.year ?? new Date().getFullYear()).trim(),
+                    status: VALID_STATUSES.includes(item.status) ? item.status : "published",
+                    images: rawImages.map(s => String(s).trim()).filter(Boolean),
+                    description: String(item.description ?? "")
+                };
+            }
+
+            // Parser aman (tanpa eval) untuk membaca js/works-data.js lama maupun baru
+            function parseWorksDataSource(source) {
+                const trimmed = source.trim();
+                if (!trimmed) return [];
+
+                let arraySlice = trimmed;
+                const assignMatch = trimmed.match(/worksData\s*=\s*/);
+                if (assignMatch) {
+                    const start = trimmed.indexOf("[", assignMatch.index + assignMatch[0].length);
+                    if (start === -1) return [];
+                    let depth = 0;
+                    let inStr = null;
+                    let escaped = false;
+                    let end = -1;
+                    for (let i = start; i < trimmed.length; i++) {
+                        const ch = trimmed[i];
+                        const next = trimmed[i + 1];
+                        if (inStr) {
+                            if (escaped) {
+                                escaped = false;
+                            } else if (ch === "\\") {
+                                escaped = true;
+                            } else if (ch === inStr) {
+                                inStr = null;
+                            }
+                            continue;
+                        }
+                        if (ch === "/" && next === "/") {
+                            while (i < trimmed.length && trimmed[i] !== "\n") i++;
+                            continue;
+                        }
+                        if (ch === "/" && next === "*") {
+                            i += 2;
+                            while (i < trimmed.length && !(trimmed[i] === "*" && trimmed[i + 1] === "/")) i++;
+                            i++;
+                            continue;
+                        }
+                        if (ch === '"' || ch === "'") {
+                            inStr = ch;
+                            continue;
+                        }
+                        if (ch === "[") depth++;
+                        if (ch === "]") {
+                            depth--;
+                            if (depth === 0) {
+                                end = i;
+                                break;
+                            }
+                        }
+                    }
+                    if (end === -1) throw new Error("Format array worksData tidak lengkap.");
+                    arraySlice = trimmed.slice(start, end + 1);
+                }
+
+                // Fast path: JSON valid
+                try {
+                    const parsed = JSON.parse(arraySlice);
+                    return Array.isArray(parsed) ? parsed.map(normalizeWork) : [];
+                } catch (_) {
+                    // Konversi literal JS sederhana (komentar, single quote, unquoted key, trailing comma)
+                    let out = "";
+                    let inStr = null;
+                    let escaped = false;
+                    for (let i = 0; i < arraySlice.length; i++) {
+                        const ch = arraySlice[i];
+                        const next = arraySlice[i + 1];
+                        if (inStr) {
+                            if (escaped) {
+                                out += inStr === "'" && ch === "'" ? "'" : "\\" + ch;
+                                escaped = false;
+                            } else if (ch === "\\") {
+                                escaped = true;
+                            } else if (ch === inStr) {
+                                out += '"';
+                                inStr = null;
+                            } else if (inStr === "'" && ch === '"') {
+                                out += '\\"';
+                            } else if (ch === "\n") {
+                                out += "\\n";
+                            } else if (ch === "\r") {
+                                // lewati CR
+                            } else {
+                                out += ch;
+                            }
+                            continue;
+                        }
+                        if (ch === "/" && next === "/") {
+                            while (i < arraySlice.length && arraySlice[i] !== "\n") i++;
+                            continue;
+                        }
+                        if (ch === "/" && next === "*") {
+                            i += 2;
+                            while (i < arraySlice.length && !(arraySlice[i] === "*" && arraySlice[i + 1] === "/")) i++;
+                            i++;
+                            continue;
+                        }
+                        if (ch === '"' || ch === "'") {
+                            inStr = ch;
+                            out += '"';
+                            continue;
+                        }
+                        out += ch;
+                    }
+                    // Quote unquoted keys di luar string & hapus trailing comma
+                    out = out
+                        .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')
+                        .replace(/,\s*([}\]])/g, "$1");
+
+                    const parsed = JSON.parse(out);
+                    return Array.isArray(parsed) ? parsed.map(normalizeWork) : [];
+                }
+            }
+
+            // Format output bersih js/works-data.js dengan ID berurutan
+            function buildWorksDataSource(list) {
+                const ordered = list.map((item, index) => ({
+                    id: index + 1,
+                    title: item.title,
+                    category: item.category,
+                    year: item.year,
+                    status: item.status,
+                    images: item.images,
+                    description: item.description
+                }));
+                return `const worksData = ${JSON.stringify(ordered, null, 4)};\n`;
+            }
+
+            // Resolve URL preview gambar dari folder lokal
+            async function resolveImageUrl(relPath) {
+                if (!relPath) return "";
+                if (blobUrlCache.has(relPath)) return blobUrlCache.get(relPath);
+                if (mode === "fs" && worksImagesDirHandle && relPath.startsWith("images/works/")) {
+                    const fileName = relPath.replace("images/works/", "");
+                    try {
+                        const fileHandle = await worksImagesDirHandle.getFileHandle(fileName);
+                        const file = await fileHandle.getFile();
+                        const url = URL.createObjectURL(file);
+                        blobUrlCache.set(relPath, url);
+                        return url;
+                    } catch (_) {
+                        return "";
+                    }
+                }
+                return relPath;
+            }
+
+            // Hubungkan folder proyek via File System Access API
+            async function connectFolder() {
+                if (!SUPPORTS_FS) return;
+                try {
+                    const dir = await window.showDirectoryPicker({ mode: "readwrite" });
+                    rootDirHandle = dir;
+                    jsDirHandle = await rootDirHandle.getDirectoryHandle("js", { create: true });
+                    const imagesDir = await rootDirHandle.getDirectoryHandle("images", { create: true });
+                    worksImagesDirHandle = await imagesDir.getDirectoryHandle("works", { create: true });
+
+                    clearBlobCache();
+                    let loadedWorks = [];
+                    try {
+                        const dataHandle = await jsDirHandle.getFileHandle("works-data.js");
+                        const file = await dataHandle.getFile();
+                        const text = await file.text();
+                        loadedWorks = parseWorksDataSource(text);
+                    } catch (err) {
+                        if (err.name !== "NotFoundError") throw err;
+                        loadedWorks = [];
+                    }
+
+                    mode = "fs";
+                    works = loadedWorks;
+                    setDirty(false);
+                    folderBadge.textContent = `TERHUBUNG: ${rootDirHandle.name}`;
+                    folderBadge.classList.add("connected");
+                    reconnectBtn.hidden = false;
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "SIMPAN";
+                    connectPanel.hidden = true;
+                    cmsWorkspace.hidden = false;
+
+                    renderAll();
+                    showToast(`Folder "${rootDirHandle.name}" terhubung (${works.length} karya)`, "blue");
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                    console.error(err);
+                    showToast(`Gagal membuka folder: ${err.message}`, "error");
+                }
+            }
+
+            // Mode manual: import file works-data.js
+            importFileInput.addEventListener("change", async e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    const text = await file.text();
+                    works = parseWorksDataSource(text);
+                    mode = "manual";
+                    setDirty(false);
+                    folderBadge.textContent = "MODE MANUAL (UNDUH)";
+                    folderBadge.classList.remove("connected");
+                    reconnectBtn.hidden = false;
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "UNDUH JS";
+                    connectPanel.hidden = true;
+                    cmsWorkspace.hidden = false;
+                    renderAll();
+                    showToast(`Berhasil import ${works.length} karya`, "blue");
+                } catch (err) {
+                    showToast(`Gagal membaca file: ${err.message}`, "error");
+                }
+                e.target.value = "";
+            });
+
+            startEmptyBtn.addEventListener("click", () => {
+                works = [];
+                mode = "manual";
+                setDirty(false);
+                folderBadge.textContent = "MODE MANUAL (UNDUH)";
+                reconnectBtn.hidden = false;
+                saveBtn.disabled = false;
+                saveBtn.textContent = "UNDUH JS";
+                connectPanel.hidden = true;
+                cmsWorkspace.hidden = false;
+                renderAll();
+            });
+
+            connectBtn.addEventListener("click", connectFolder);
+            reconnectBtn.addEventListener("click", () => {
+                if (SUPPORTS_FS) connectFolder();
+                else importFileInput.click();
+            });
+
+            // Simpan ke js/works-data.js
+            async function saveWorksData() {
+                const content = buildWorksDataSource(works);
+                // Re-index ID di state agar sinkron
+                works = works.map((item, idx) => ({ ...item, id: idx + 1 }));
+
+                if (mode === "fs" && jsDirHandle) {
+                    try {
+                        saveBtn.disabled = true;
+                        const fileHandle = await jsDirHandle.getFileHandle("works-data.js", { create: true });
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(content);
+                        await writable.close();
+                        setDirty(false);
+                        renderAll();
+                        showToast(`✓ Tersimpan ke js/works-data.js (${works.length} karya)`, "blue");
+                    } catch (err) {
+                        console.error(err);
+                        showToast(`Gagal menyimpan: ${err.message}`, "error");
+                    } finally {
+                        saveBtn.disabled = false;
+                    }
+                } else {
+                    const blob = new Blob([content], { type: "text/javascript;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "works-data.js";
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    setDirty(false);
+                    renderAll();
+                    showToast("File works-data.js diunduh — timpa ke folder js/", "blue");
+                }
+            }
+
+            saveBtn.addEventListener("click", saveWorksData);
+
+            // Render statistik + list
+            function updateStats() {
+                statTotal.textContent = works.length;
+                statPublished.textContent = works.filter(w => w.status === "published").length;
+                statDraft.textContent = works.filter(w => w.status === "draft").length;
+                statArchived.textContent = works.filter(w => w.status === "archived").length;
+            }
+
+            function canReorder() {
+                return filterCategory.value === "all" && filterStatus.value === "all";
+            }
+
+            function getFilteredEntries() {
+                const cat = filterCategory.value;
+                const st = filterStatus.value;
+                return works
+                    .map((item, index) => ({ item, index }))
+                    .filter(({ item }) => (cat === "all" || item.category === cat) && (st === "all" || item.status === st));
+            }
+
+            function renderAll() {
+                updateStats();
+                const reorderAllowed = canReorder();
+                reorderHintText.textContent = reorderAllowed
+                    ? "SERET ⋮⋮ ATAU GUNAKAN ↑ ↓ UNTUK UBAH URUTAN TAMPIL"
+                    : "RESET FILTER KE ALL UNTUK MENGUBAH URUTAN TAMPIL";
+
+                const entries = getFilteredEntries();
+                visibleCount.textContent = `${entries.length} DITAMPILKAN`;
+                worksList.innerHTML = "";
+
+                if (entries.length === 0) {
+                    worksList.innerHTML = `<li class="empty-list mono">TIDAK ADA KARYA YANG COCOK DENGAN FILTER.</li>`;
+                    return;
+                }
+
+                entries.forEach(({ item, index }, visiblePos) => {
+                    const li = document.createElement("li");
+                    li.className = "work-row";
+                    li.dataset.index = String(index);
+
+                    const coverPath = item.images[0] || "";
+                    const isFirst = index === 0;
+                    const isLast = index === works.length - 1;
+
+                    li.innerHTML = `
+                        <button type="button" class="drag-handle" aria-label="Seret untuk urutkan ${escapeHTML(item.title)}" ${reorderAllowed ? "" : "disabled"}>⋮⋮</button>
+                        <span class="row-index">${String(index + 1).padStart(2, "0")}</span>
+                        <div class="row-thumb" data-cover="${escapeHTML(coverPath)}">${coverPath ? "..." : "NO IMG"}</div>
+                        <div class="row-info">
+                            <h3 class="row-title">${escapeHTML(item.title || "(Tanpa judul)")}</h3>
+                            <div class="row-meta mono">
+                                <span>${escapeHTML(item.category)}</span>
+                                <span>${escapeHTML(item.year)}</span>
+                                <span>${item.images.length} GAMBAR</span>
+                            </div>
+                        </div>
+                        <div class="row-actions">
+                            <select class="status-select" data-status="${escapeHTML(item.status)}" aria-label="Status ${escapeHTML(item.title)}">
+                                <option value="published" ${item.status === "published" ? "selected" : ""}>PUBLISHED</option>
+                                <option value="draft" ${item.status === "draft" ? "selected" : ""}>DRAFT</option>
+                                <option value="archived" ${item.status === "archived" ? "selected" : ""}>ARCHIVED</option>
+                            </select>
+                            <button type="button" class="btn btn-sm move-up-btn" aria-label="Geser naik ${escapeHTML(item.title)}" ${!reorderAllowed || isFirst ? "disabled" : ""}>↑</button>
+                            <button type="button" class="btn btn-sm move-down-btn" aria-label="Geser turun ${escapeHTML(item.title)}" ${!reorderAllowed || isLast ? "disabled" : ""}>↓</button>
+                            <button type="button" class="btn btn-sm edit-btn">EDIT</button>
+                            <button type="button" class="btn btn-sm btn-danger del-btn">HAPUS</button>
+                        </div>
+                    `;
+
+                    // Load preview thumbnail async
+                    const thumbEl = li.querySelector(".row-thumb");
+                    if (coverPath) {
+                        resolveImageUrl(coverPath).then(url => {
+                            if (!url) {
+                                thumbEl.textContent = "MISSING";
+                                return;
+                            }
+                            const img = document.createElement("img");
+                            img.src = url;
+                            img.alt = item.title;
+                            img.loading = "lazy";
+                            img.decoding = "async";
+                            img.onerror = () => {
+                                thumbEl.textContent = "MISSING";
+                            };
+                            thumbEl.textContent = "";
+                            thumbEl.appendChild(img);
+                        });
+                    }
+
+                    // Status cepat inline
+                    const statusSel = li.querySelector(".status-select");
+                    statusSel.addEventListener("change", () => {
+                        works[index].status = statusSel.value;
+                        statusSel.dataset.status = statusSel.value;
+                        setDirty(true);
+                        updateStats();
+                        if (filterStatus.value !== "all" && filterStatus.value !== statusSel.value) {
+                            renderAll();
+                        }
+                        showToast(`Status diubah ke ${statusSel.value.toUpperCase()}`);
+                    });
+
+                    // Tombol geser naik / turun (aksesibel & mobile-friendly)
+                    const upBtn = li.querySelector(".move-up-btn");
+                    const downBtn = li.querySelector(".move-down-btn");
+                    upBtn.addEventListener("click", () => moveItem(index, index - 1, "up"));
+                    downBtn.addEventListener("click", () => moveItem(index, index + 1, "down"));
+
+                    // Edit & Hapus
+                    li.querySelector(".edit-btn").addEventListener("click", () => openEditDialog(index));
+                    li.querySelector(".del-btn").addEventListener("click", () => openDeleteDialog(index));
+
+                    // Pointer drag-and-drop handle
+                    const handle = li.querySelector(".drag-handle");
+                    handle.addEventListener("pointerdown", e => startPointerDrag(e, li, handle));
+
+                    worksList.appendChild(li);
+                    void visiblePos;
+                });
+            }
+
+            function moveItem(fromIdx, toIdx, focusDir) {
+                if (toIdx < 0 || toIdx >= works.length || fromIdx === toIdx) return;
+                const [moved] = works.splice(fromIdx, 1);
+                works.splice(toIdx, 0, moved);
+                setDirty(true);
+                renderAll();
+
+                // Pertahankan fokus pada tombol atau alternatifnya jika disabled
+                const targetRow = worksList.querySelector(`.work-row[data-index="${toIdx}"]`);
+                if (targetRow) {
+                    targetRow.scrollIntoView({ block: "nearest", inline: "nearest" });
+                    const preferred = focusDir === "up"
+                        ? targetRow.querySelector(".move-up-btn")
+                        : targetRow.querySelector(".move-down-btn");
+                    const fallback = focusDir === "up"
+                        ? targetRow.querySelector(".move-down-btn")
+                        : targetRow.querySelector(".move-up-btn");
+                    const focusEl = preferred && !preferred.disabled ? preferred : fallback;
+                    if (focusEl) focusEl.focus({ preventScroll: true });
+                }
+                announce(`${moved.title} dipindah ke posisi ${toIdx + 1} dari ${works.length}`, 150);
+            }
+
+            filterCategory.addEventListener("change", renderAll);
+            filterStatus.addEventListener("change", renderAll);
+
+            // =========================================
+            // POINTER DRAG & DROP REORDER (SINGLE AXIS)
+            // =========================================
+            let dragState = null;
+
+            function getDropReference(list, draggedItem, pointerY) {
+                const siblings = [...list.querySelectorAll(".work-row")].filter(el => el !== draggedItem);
+                for (const sib of siblings) {
+                    const rect = sib.getBoundingClientRect();
+                    if (pointerY < rect.top + rect.height / 2) {
+                        return sib;
+                    }
+                }
+                return null;
+            }
+
+            function updateDropMarker(list, draggedItem, refNode) {
+                const listRect = list.getBoundingClientRect();
+                const allRows = [...list.querySelectorAll(".work-row")].filter(el => el !== draggedItem);
+                if (allRows.length === 0) {
+                    list.removeAttribute("data-drop");
+                    return;
+                }
+
+                // Skip marker jika drop kembali ke slot awal
+                let naturalNext = draggedItem.nextElementSibling;
+                while (naturalNext && !naturalNext.classList.contains("work-row")) {
+                    naturalNext = naturalNext.nextElementSibling;
+                }
+                if (refNode === naturalNext) {
+                    list.removeAttribute("data-drop");
+                    return;
+                }
+
+                let markerY = 0;
+                if (refNode) {
+                    const refIdx = allRows.indexOf(refNode);
+                    const prevRow = refIdx > 0 ? allRows[refIdx - 1] : null;
+                    const refRect = refNode.getBoundingClientRect();
+                    markerY = prevRow
+                        ? (prevRow.getBoundingClientRect().bottom + refRect.top) / 2
+                        : refRect.top - 4;
+                } else {
+                    const lastRect = allRows[allRows.length - 1].getBoundingClientRect();
+                    markerY = lastRect.bottom + 4;
+                }
+
+                list.setAttribute("data-drop", "");
+                list.style.setProperty("--drop-x", `${listRect.left}px`);
+                list.style.setProperty("--drop-y", `${markerY}px`);
+                list.style.setProperty("--drop-w", `${listRect.width}px`);
+            }
+
+            function startPointerDrag(e, item, handle) {
+                if (!canReorder() || e.button !== 0 || dragState) return;
+                e.preventDefault();
+
+                handle.setPointerCapture(e.pointerId);
+                document.documentElement.classList.add("is-dragging");
+                item.classList.add("is-dragging");
+
+                dragState = {
+                    pointerId: e.pointerId,
+                    item,
+                    handle,
+                    startY: e.clientY,
+                    startScrollY: window.scrollY,
+                    lastClientY: e.clientY,
+                    refNode: item.nextElementSibling
+                };
+
+                document.addEventListener("pointermove", onPointerMove);
+                document.addEventListener("pointerup", onPointerUp);
+                document.addEventListener("pointercancel", onPointerCancel);
+                document.addEventListener("keydown", onDragKeyDown);
+            }
+
+            function onPointerMove(e) {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                dragState.lastClientY = e.clientY;
+                const dy = (e.clientY - dragState.startY) + (window.scrollY - dragState.startScrollY);
+                dragState.item.style.translate = `0 ${dy}px`;
+
+                const refNode = getDropReference(worksList, dragState.item, e.clientY);
+                dragState.refNode = refNode;
+                updateDropMarker(worksList, dragState.item, refNode);
+            }
+
+            function cleanupDrag(cancelled = false) {
+                if (!dragState) return;
+                const { item, handle, pointerId, refNode } = dragState;
+
+                document.removeEventListener("pointermove", onPointerMove);
+                document.removeEventListener("pointerup", onPointerUp);
+                document.removeEventListener("pointercancel", onPointerCancel);
+                document.removeEventListener("keydown", onDragKeyDown);
+
+                if (handle.hasPointerCapture && handle.hasPointerCapture(pointerId)) {
+                    handle.releasePointerCapture(pointerId);
+                }
+
+                worksList.removeAttribute("data-drop");
+                worksList.style.removeProperty("--drop-x");
+                worksList.style.removeProperty("--drop-y");
+                worksList.style.removeProperty("--drop-w");
+
+                item.classList.remove("is-dragging");
+                item.style.translate = "";
+                document.documentElement.classList.remove("is-dragging");
+
+                if (!cancelled) {
+                    const currentNext = item.nextElementSibling;
+                    if (refNode !== currentNext) {
+                        if (typeof worksList.moveBefore === "function") {
+                            worksList.moveBefore(item, refNode);
+                        } else if (refNode) {
+                            refNode.before(item);
+                        } else {
+                            worksList.append(item);
+                        }
+
+                        const newOrderIndices = [...worksList.querySelectorAll(".work-row")].map(el => Number(el.dataset.index));
+                        works = newOrderIndices.map(i => works[i]);
+                        setDirty(true);
+                        const newPos = works.findIndex((_, i) => newOrderIndices[i] === Number(item.dataset.index));
+                        renderAll();
+                        const title = works[newPos]?.title || "Karya";
+                        announce(`${title} dipindah ke posisi ${newPos + 1} dari ${works.length}`, 150);
+                    }
+                } else {
+                    announce("Pemindahan urutan dibatalkan");
+                }
+
+                dragState = null;
+            }
+
+            function onPointerUp(e) {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                cleanupDrag(false);
+            }
+
+            function onPointerCancel(e) {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                cleanupDrag(true);
+            }
+
+            function onDragKeyDown(e) {
+                if (e.key === "Escape" && dragState) {
+                    e.preventDefault();
+                    cleanupDrag(true);
+                }
+            }
+
+            // =========================================
+            // UPLOAD GAMBAR DRAG & DROP -> images/works/
+            // =========================================
+            function sanitizeFilename(name) {
+                const dot = name.lastIndexOf(".");
+                const ext = dot > 0 ? name.slice(dot).toLowerCase().replace(/[^a-z0-9.]/g, "") : ".webp";
+                const base = (dot > 0 ? name.slice(0, dot) : name)
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "") || "karya";
+                return { base, ext };
+            }
+
+            async function getUniqueFilename(originalName) {
+                const { base, ext } = sanitizeFilename(originalName);
+                let candidate = `${base}${ext}`;
+                if (mode !== "fs" || !worksImagesDirHandle) return candidate;
+
+                let counter = 2;
+                while (true) {
+                    try {
+                        await worksImagesDirHandle.getFileHandle(candidate);
+                        candidate = `${base}-${counter}${ext}`;
+                        counter++;
+                    } catch (err) {
+                        if (err.name === "NotFoundError") return candidate;
+                        throw err;
+                    }
+                }
+            }
+
+            async function handleImageFiles(fileList) {
+                const files = [...fileList].filter(file =>
+                    file.type.startsWith("image/") || /\.(webp|png|jpe?g|gif|avif|svg)$/i.test(file.name)
+                );
+                if (files.length === 0) {
+                    showToast("Pilih file gambar yang valid (.webp, .jpg, .png)", "error");
+                    return;
+                }
+
+                for (const file of files) {
+                    try {
+                        const finalName = await getUniqueFilename(file.name);
+                        const relPath = `images/works/${finalName}`;
+
+                        if (mode === "fs" && worksImagesDirHandle) {
+                            const fileHandle = await worksImagesDirHandle.getFileHandle(finalName, { create: true });
+                            const writable = await fileHandle.createWritable();
+                            await writable.write(file);
+                            await writable.close();
+                            const previewUrl = URL.createObjectURL(file);
+                            blobUrlCache.set(relPath, previewUrl);
+                        } else {
+                            // Mode manual: tetap tampilkan preview lewat object URL
+                            const previewUrl = URL.createObjectURL(file);
+                            blobUrlCache.set(relPath, previewUrl);
+                        }
+
+                        draftImages.push(relPath);
+                    } catch (err) {
+                        console.error(err);
+                        showToast(`Gagal menyalin ${file.name}: ${err.message}`, "error");
+                    }
+                }
+
+                renderFormImages();
+                if (mode === "fs") {
+                    showToast(`${files.length} gambar tersalin ke images/works/`, "blue");
+                } else {
+                    showToast(`${files.length} gambar ditambahkan (salin manual ke images/works/)`, "blue");
+                }
+            }
+
+            function renderFormImages() {
+                formImagesGrid.innerHTML = "";
+                draftImages.forEach((relPath, idx) => {
+                    const fileName = relPath.split("/").pop();
+                    const card = document.createElement("div");
+                    card.className = "form-img-card";
+                    card.innerHTML = `
+                        <div class="form-img-preview" data-path="${escapeHTML(relPath)}">
+                            ${idx === 0 ? '<span class="cover-tag">COVER</span>' : ""}
+                            <span class="placeholder">...</span>
+                        </div>
+                        <div class="form-img-name" title="${escapeHTML(relPath)}">${escapeHTML(fileName)}</div>
+                        <div class="form-img-actions">
+                            <button type="button" class="img-act-btn left" aria-label="Geser kiri" ${idx === 0 ? "disabled" : ""}>←</button>
+                            <button type="button" class="img-act-btn right" aria-label="Geser kanan" ${idx === draftImages.length - 1 ? "disabled" : ""}>→</button>
+                            <button type="button" class="img-act-btn del" aria-label="Hapus dari karya">×</button>
+                        </div>
+                    `;
+
+                    const previewBox = card.querySelector(".form-img-preview");
+                    resolveImageUrl(relPath).then(url => {
+                        const ph = previewBox.querySelector(".placeholder");
+                        if (!url) {
+                            if (ph) ph.textContent = fileName;
+                            return;
+                        }
+                        const img = document.createElement("img");
+                        img.src = url;
+                        img.alt = fileName;
+                        img.decoding = "async";
+                        img.onerror = () => {
+                            if (ph) ph.textContent = "MISSING";
+                        };
+                        if (ph) ph.remove();
+                        previewBox.appendChild(img);
+                    });
+
+                    card.querySelector(".left").addEventListener("click", () => {
+                        [draftImages[idx - 1], draftImages[idx]] = [draftImages[idx], draftImages[idx - 1]];
+                        renderFormImages();
+                    });
+                    card.querySelector(".right").addEventListener("click", () => {
+                        [draftImages[idx + 1], draftImages[idx]] = [draftImages[idx], draftImages[idx + 1]];
+                        renderFormImages();
+                    });
+                    card.querySelector(".del").addEventListener("click", () => {
+                        draftImages.splice(idx, 1);
+                        renderFormImages();
+                    });
+
+                    formImagesGrid.appendChild(card);
+                });
+            }
+
+            // Event dropzone
+            imageDropzone.addEventListener("click", () => imageFileInput.click());
+            imageDropzone.addEventListener("keydown", e => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    imageFileInput.click();
+                }
+            });
+            imageFileInput.addEventListener("change", e => {
+                if (e.target.files.length > 0) handleImageFiles(e.target.files);
+                e.target.value = "";
+            });
+            ["dragenter", "dragover"].forEach(evt => {
+                imageDropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    imageDropzone.classList.add("is-dragover");
+                });
+            });
+            ["dragleave", "drop"].forEach(evt => {
+                imageDropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    imageDropzone.classList.remove("is-dragover");
+                });
+            });
+            imageDropzone.addEventListener("drop", e => {
+                if (e.dataTransfer?.files?.length) {
+                    handleImageFiles(e.dataTransfer.files);
+                }
+            });
+
+            // =========================================
+            // TAMBAH / EDIT / HAPUS DIALOG
+            // =========================================
+            function openAddDialog() {
+                editingIndex = null;
+                workDialogTitle.textContent = "Tambah Karya";
+                fieldTitle.value = "";
+                fieldCategory.value = filterCategory.value !== "all" ? filterCategory.value : "poster";
+                fieldYear.value = String(new Date().getFullYear());
+                fieldStatus.value = filterStatus.value !== "all" ? filterStatus.value : "published";
+                fieldDesc.value = "";
+                draftImages = [];
+                renderFormImages();
+                workDialog.showModal();
+                fieldTitle.focus();
+            }
+
+            function openEditDialog(index) {
+                const item = works[index];
+                if (!item) return;
+                editingIndex = index;
+                workDialogTitle.textContent = "Edit Karya";
+                fieldTitle.value = item.title;
+                fieldCategory.value = item.category;
+                fieldYear.value = item.year;
+                fieldStatus.value = item.status;
+                fieldDesc.value = item.description;
+                draftImages = [...item.images];
+                renderFormImages();
+                workDialog.showModal();
+                fieldTitle.focus();
+            }
+
+            addBtn.addEventListener("click", openAddDialog);
+            workDialogClose.addEventListener("click", () => workDialog.close());
+            workCancelBtn.addEventListener("click", () => workDialog.close());
+
+            workForm.addEventListener("submit", e => {
+                e.preventDefault();
+                const title = fieldTitle.value.trim();
+                if (!title) {
+                    fieldTitle.focus();
+                    showToast("Judul karya wajib diisi", "error");
+                    return;
+                }
+
+                const entry = {
+                    id: editingIndex !== null ? works[editingIndex].id : works.length + 1,
+                    title,
+                    category: fieldCategory.value,
+                    year: fieldYear.value.trim() || String(new Date().getFullYear()),
+                    status: fieldStatus.value,
+                    images: [...draftImages],
+                    description: fieldDesc.value.trim()
+                };
+
+                if (editingIndex !== null) {
+                    works[editingIndex] = entry;
+                    showToast(`"${title}" diperbarui — jangan lupa SIMPAN`);
+                } else {
+                    works.unshift(entry); // Karya baru di posisi paling atas
+                    showToast(`"${title}" ditambahkan — jangan lupa SIMPAN`, "blue");
+                }
+
+                setDirty(true);
+                workDialog.close();
+                renderAll();
+            });
+
+            function openDeleteDialog(index) {
+                const item = works[index];
+                if (!item) return;
+                deletingIndex = index;
+                deleteMessage.textContent = `Hapus "${item.title}" dari daftar karya? File gambar di images/works/ tetap aman.`;
+                deleteDialog.showModal();
+            }
+
+            deleteCancelBtn.addEventListener("click", () => {
+                deletingIndex = null;
+                deleteDialog.close();
+            });
+
+            deleteConfirmBtn.addEventListener("click", () => {
+                if (deletingIndex !== null && works[deletingIndex]) {
+                    const removed = works.splice(deletingIndex, 1)[0];
+                    setDirty(true);
+                    renderAll();
+                    showToast(`"${removed.title}" dihapus — jangan lupa SIMPAN`);
+                }
+                deletingIndex = null;
+                deleteDialog.close();
+            });
+        })();
+    </script>
+</body>
+</html>

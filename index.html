@@ -4,112 +4,154 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZHILAN — Works Archive</title>
-    
+    <meta name="description" content="Arsip karya desain grafis, poster, ilustrasi, dan identitas visual oleh M. Sayyid Zhilan H.">
+
     <link rel="icon" type="image/png" href="images/favicon.png">
-    
-    <!-- Google Fonts: Playfair Display (Serif) & Space Mono (Mesin Tik) -->
+
+    <!-- Google Fonts: JetBrains Mono (Digital Archive) & Space Mono (Label/Indeks) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- Sentinel untuk deteksi scroll (sticky state & tombol scroll-to-top) -->
+    <div class="scroll-sentinel" aria-hidden="true"></div>
 
-    <!-- Top Navigation Border -->
-    <div class="top-bar">
-        <span class="mono-text">PORTFOLIO</span>
-        <span class="mono-text">M. SAYYID ZHILAN H.</span>
-        <span class="mono-text">2026</span>
-    </div>
-
-    <!-- Header Section -->
-    <header class="header">
-        <div class="header-content">
-            <h1 class="hero-title">Works</h1>
-            <h1 class="hero-title archive-text">Archive</h1>
+    <!-- Sticky Top Bar Tipis -->
+    <header class="site-header" id="site-header">
+        <div class="topbar-inner">
+            <a href="#top" class="brand-link mono-text">ZHIL'S ARCHIVE<span class="cursor-blink" aria-hidden="true">_</span></a>
+            <nav class="topbar-links" aria-label="Tautan Sosial">
+                <a href="https://instagram.com/sayyzhil" target="_blank" rel="noopener noreferrer" class="topbar-link mono-text">IG ↗</a>
+            </nav>
         </div>
-        <div class="dotted-divider"></div>
-        <p class="hero-desc mono-text">
-            ya ini adalah kumpulan gawean saya, hope you like it!
-        </p>
     </header>
 
-    <!-- Folder Tabs Navigation -->
-    <nav class="category-nav">
-        <div class="tabs-container" id="filter-container">
-            <!-- Bentuk tab meniru potongan folder kertas -->
-            <button class="folder-tab active" data-category="all">
-                <span class="tab-num">00</span> ALL WORKS
-            </button>
-            <button class="folder-tab" data-category="projects">
-                <span class="tab-num">01</span> PROJECTS
-            </button>
-            <button class="folder-tab" data-category="poster">
-                <span class="tab-num">02</span> POSTER & ADS
-            </button>
-            <button class="folder-tab" data-category="social">
-                <span class="tab-num">03</span> SOCIAL MEDIA
-            </button>
-            <button class="folder-tab" data-category="illustration">
-                <span class="tab-num">04</span> ILLUSTRATION
-            </button>
-            <button class="folder-tab" data-category="logo">
-                <span class="tab-num">05</span> LOGO
-            </button>
-            <button class="folder-tab" data-category="mascot">
-                <span class="tab-num">06</span> MASCOT
-            </button>
-            <button class="folder-tab" data-category="other">
-                <span class="tab-num">07</span> OTHER
-            </button>
-        </div>
-    </nav>
+    <main id="top">
+        <!-- Compact Editorial Hero -->
+        <section class="hero" aria-label="Pengantar">
+            <div class="hero-top">
+                <h1 class="hero-title" aria-label="Works Archive">
+                    <span data-scramble="Works">Works</span>
+                    <span class="archive-line"><span class="archive-text" data-scramble="Archive">Archive</span><span class="cursor-blink headline-cursor" id="headline-cursor" aria-hidden="true">_</span></span>
+                </h1>
 
-    <!-- Gallery Section -->
-    <main class="main-container">
-        <div class="gallery-grid" id="gallery-grid">
-            <!-- Data dirender dari JS -->
+                <!-- Rotating Index Stamp (Inline SVG) -->
+                <div class="index-stamp" aria-hidden="true">
+                    <svg viewBox="0 0 120 120" width="112" height="112">
+                        <defs>
+                            <path id="stamp-circle" d="M 60,60 m -45,0 a 45,45 0 1,1 90,0 a 45,45 0 1,1 -90,0" />
+                        </defs>
+                        <circle cx="60" cy="60" r="56" fill="none" stroke="#D4D4D4" stroke-width="0.8" />
+                        <circle cx="60" cy="60" r="32" fill="none" stroke="#D4D4D4" stroke-width="0.8" />
+                        <g class="stamp-ring">
+                            <text class="stamp-text" font-size="9.2" letter-spacing="2.3">
+                                <textPath href="#stamp-circle" startOffset="0%">ZHILAN • WORKS ARCHIVE • 2026 • </textPath>
+                            </text>
+                        </g>
+                        <text x="60" y="62.5" text-anchor="middle" class="stamp-center-index" id="stamp-count">00</text>
+                        <circle cx="60" cy="48" r="2.2" fill="#8CBCE3" />
+                    </svg>
+                </div>
+            </div>
+            <div class="dotted-divider"></div>
+            <div class="hero-meta-row">
+                <p class="hero-desc mono-text">ya, ini adalah kumpulan gawean sy, hope u like it!</p>
+                <span class="hero-count mono-text" id="works-count">00 ITEMS</span>
+            </div>
+        </section>
+
+        <!-- Sticky Folder-Tab Kategori (Compact & Horizontal Scroll di Mobile) -->
+        <div class="category-sticky" id="category-sticky">
+            <div class="category-sticky-inner">
+                <div class="category-nav" role="tablist" aria-label="Filter Kategori Karya" id="filter-container">
+                    <button type="button" class="folder-tab active" role="tab" aria-selected="true" data-category="all">
+                        <span class="tab-num">00</span>
+                        <span class="tab-label">All</span>
+                    </button>
+                    <button type="button" class="folder-tab" role="tab" aria-selected="false" data-category="projects">
+                        <span class="tab-num">01</span>
+                        <span class="tab-label">Projects</span>
+                    </button>
+                    <button type="button" class="folder-tab" role="tab" aria-selected="false" data-category="poster">
+                        <span class="tab-num">02</span>
+                        <span class="tab-label">Poster</span>
+                    </button>
+                    <button type="button" class="folder-tab" role="tab" aria-selected="false" data-category="social">
+                        <span class="tab-num">03</span>
+                        <span class="tab-label">Social</span>
+                    </button>
+                    <button type="button" class="folder-tab" role="tab" aria-selected="false" data-category="illustration">
+                        <span class="tab-num">04</span>
+                        <span class="tab-label">Illustration</span>
+                    </button>
+                    <button type="button" class="folder-tab" role="tab" aria-selected="false" data-category="logo">
+                        <span class="tab-num">05</span>
+                        <span class="tab-label">Logo</span>
+                    </button>
+                    <button type="button" class="folder-tab" role="tab" aria-selected="false" data-category="mascot">
+                        <span class="tab-num">06</span>
+                        <span class="tab-label">Mascot</span>
+                    </button>
+                </div>
+            </div>
         </div>
+
+        <!-- Gallery Works Archive -->
+        <section class="works-section" id="works" aria-label="Galeri Karya">
+            <!-- Bar Kategori Aktif + Tombol ← BACK -->
+            <div class="category-back-bar" id="category-back-bar" hidden>
+                <button type="button" id="category-back-btn" class="back-btn mono-text">← BACK</button>
+                <span class="active-category-label mono-text" id="active-category-label">00 / ALL</span>
+            </div>
+
+            <!-- Masonry Grid -->
+            <div class="gallery-grid" id="gallery-grid">
+                <!-- Dirender dari js/main.js (hanya status: published) -->
+            </div>
+        </section>
     </main>
 
+    <!-- Minimal Footer -->
     <footer class="footer">
         <div class="dotted-divider"></div>
-        <p class="mono-text">&copy; 2026 ZHILAN. ALL RIGHTS RESERVED.</p>
-        <!-- ... (kode main container gallery yang sudah ada) ... -->
-    </main>
+        <div class="footer-inner mono-text">
+            <span>&copy; 2026 ZHILAN</span>
+            <span>PORTFOLIO-ZHILAN.MY.ID</span>
+        </div>
+    </footer>
 
-    <!-- Project Detail Modal (Hidden by default) -->
-    <div id="project-modal" class="modal-overlay">
+    <!-- Native Modal Dialog Detail Karya -->
+    <dialog id="project-modal" class="project-dialog" closedby="any" aria-labelledby="modal-title">
         <div class="modal-header">
-            <button id="close-modal" class="mono-text close-btn">← BACK TO ARCHIVE</button>
+            <button type="button" id="close-modal" class="back-btn mono-text" autofocus>← BACK</button>
+            <span class="modal-index mono-text" id="modal-index">01 / POSTER</span>
         </div>
         <div class="modal-content">
-            <!-- Bagian Kiri/Atas: Slider Gambar -->
             <div class="modal-gallery">
                 <div id="modal-slider" class="slider-container">
-                    <!-- Gambar akan di-inject lewat JS -->
+                    <!-- Slide gambar di-inject lewat JS -->
                 </div>
                 <div class="scroll-hint mono-text" id="scroll-hint">SWIPE TO SEE MORE →</div>
             </div>
-            
-            <!-- Bagian Kanan/Bawah: Teks Deskripsi -->
+
             <div class="modal-info">
-                <div class="dotted-divider" style="margin-top:0;"></div>
+                <div class="dotted-divider modal-divider"></div>
                 <h2 id="modal-title" class="modal-title">Project Title</h2>
                 <div class="modal-meta mono-text">
                     <span id="modal-category">CATEGORY</span> | <span id="modal-year">2026</span>
                 </div>
-                <p id="modal-desc" class="modal-desc">
-                    Project description goes here.
-                </p>
+                <p id="modal-desc" class="modal-desc"></p>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <footer class="footer">
-<!-- ... (lanjutan kode footer yang sudah ada) ... -->
-    </footer>
+    <!-- Floating Scroll to Top -->
+    <button type="button" id="scroll-top-btn" class="scroll-top-btn mono-text" aria-label="Kembali ke atas">
+        ↑ TOP
+    </button>
 
     <script src="js/works-data.js"></script>
     <script src="js/main.js"></script>

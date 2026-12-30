@@ -1,115 +1,298 @@
 document.addEventListener("DOMContentLoaded", () => {
     const galleryGrid = document.getElementById("gallery-grid");
     const filterButtons = document.querySelectorAll(".folder-tab");
-    
-    // Elemen Modal (Tetap sama seperti sebelumnya)
+    const categorySticky = document.getElementById("category-sticky");
+    const categoryBackBar = document.getElementById("category-back-bar");
+    const categoryBackBtn = document.getElementById("category-back-btn");
+    const activeCategoryLabel = document.getElementById("active-category-label");
+    const worksCount = document.getElementById("works-count");
+    const stampCount = document.getElementById("stamp-count");
+    const heroSection = document.querySelector(".hero");
+
+    // Native Dialog Modal
     const modal = document.getElementById("project-modal");
     const closeModalBtn = document.getElementById("close-modal");
     const modalSlider = document.getElementById("modal-slider");
     const scrollHint = document.getElementById("scroll-hint");
+    const modalIndex = document.getElementById("modal-index");
     const modalTitle = document.getElementById("modal-title");
     const modalCategory = document.getElementById("modal-category");
     const modalYear = document.getElementById("modal-year");
     const modalDesc = document.getElementById("modal-desc");
 
-    // Pemetaan Class Rasio Sesuai Permintaan
-    function getRatioClass(category) {
-        if (category === 'projects') return 'ratio-landscape';
-        if (category === 'poster' || category === 'illustration') return 'ratio-portrait';
-        if (category === 'social') return 'ratio-social';
-        if (category === 'logo' || category === 'mascot') return 'ratio-square';
-        return 'ratio-landscape'; // Default
+    // Scroll controls
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+    const scrollSentinel = document.querySelector(".scroll-sentinel");
+
+    const CATEGORY_META = {
+        all: "00 / ALL",
+        projects: "01 / PROJECTS",
+        poster: "02 / POSTER",
+        social: "03 / SOCIAL",
+        illustration: "04 / ILLUSTRATION",
+        logo: "05 / LOGO",
+        mascot: "06 / MASCOT"
+    };
+
+    // Strict: hanya tampilkan karya dengan status === "published"
+    function getPublishedWorks() {
+        if (!Array.isArray(worksData)) return [];
+        return worksData.filter(work => work && work.status === "published");
     }
 
-    // Render Gallery
+    // Rasio gambar dinamis sesuai PRD
+    function getRatioClass(category) {
+        if (category === "projects") return "ratio-landscape";
+        if (category === "poster" || category === "illustration") return "ratio-portrait";
+        if (category === "social") return "ratio-social";
+        if (category === "logo" || category === "mascot") return "ratio-square";
+        return "ratio-landscape";
+    }
+
+    function escapeHTML(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    // Render Galeri
     function renderGallery(items) {
         galleryGrid.innerHTML = "";
-        
+        worksCount.textContent = `${String(items.length).padStart(2, "0")} ITEMS`;
+
         if (items.length === 0) {
-            galleryGrid.innerHTML = `<p class="mono-text" style="grid-column: 1/-1; padding: 40px 0;">NO WORKS FOUND IN THIS FOLDER.</p>`;
+            galleryGrid.innerHTML = `<p class="empty-state mono-text">NO PUBLISHED WORKS IN THIS FOLDER.</p>`;
             return;
         }
 
         items.forEach(item => {
-            const coverImage = item.images[0]; 
-            const ratioClass = getRatioClass(item.category); // Ambil rasio
-            
+            const coverImage = Array.isArray(item.images) && item.images.length > 0 ? item.images[0] : "";
+            const ratioClass = getRatioClass(item.category);
+            const title = escapeHTML(item.title);
+            const year = escapeHTML(item.year);
+            const category = escapeHTML(item.category);
+
             const cardHTML = `
-                <div class="card cursor-pointer" data-id="${item.id}" style="cursor: pointer;">
-                    <!-- Wrapper ini sekarang punya aspect-ratio sesuai kategori -->
+                <button type="button" class="card" data-id="${escapeHTML(item.id)}">
                     <div class="card-img-wrapper ${ratioClass}">
-                        <img src="${coverImage}" alt="${item.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/800x600/e5e5e5/1a1a1a?text=Cover'">
+                        <img src="${escapeHTML(coverImage)}" alt="${title}" loading="lazy" decoding="async">
                     </div>
                     <div class="card-info">
-                        <h3 class="card-title">${item.title}</h3>
-                        <div class="card-category mono-text">
-                            <div>${item.year}</div>
-                            <div style="color: #666;">${item.category}</div>
+                        <h2 class="card-title">${title}</h2>
+                        <div class="card-meta mono-text">
+                            <div>${year}</div>
+                            <div class="card-meta-cat">${category}</div>
                         </div>
                     </div>
-                </div>
+                </button>
             `;
             galleryGrid.insertAdjacentHTML("beforeend", cardHTML);
         });
 
-        document.querySelectorAll('.card').forEach(card => {
-            card.addEventListener('click', (e) => {
-                const id = parseInt(card.getAttribute('data-id'));
-                openModal(id);
+        galleryGrid.querySelectorAll(".card").forEach(card => {
+            card.addEventListener("click", () => {
+                openModal(Number(card.getAttribute("data-id")));
             });
         });
     }
 
-    // ... (Fungsi openModal, closeModal, dan Filter Logic di bawahnya dibiarkan persis sama seperti sebelumnya) ...
+    // Pilih kategori & tampilkan/sembunyikan tombol ← BACK
+    function selectCategory(category, { scrollToWorks = false } = {}) {
+        filterButtons.forEach(btn => {
+            const isActive = btn.getAttribute("data-category") === category;
+            btn.classList.toggle("active", isActive);
+            btn.setAttribute("aria-selected", String(isActive));
+            if (isActive) {
+                btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+            }
+        });
 
-    // Buka Modal & Masukkan Data
+        const published = getPublishedWorks();
+        if (stampCount) {
+            stampCount.textContent = String(published.length).padStart(2, "0");
+        }
+        if (category === "all") {
+            categoryBackBar.hidden = true;
+            renderGallery(published);
+        } else {
+            categoryBackBar.hidden = false;
+            activeCategoryLabel.textContent = CATEGORY_META[category] || category.toUpperCase();
+            renderGallery(published.filter(work => work.category === category));
+        }
+
+        if (scrollToWorks) {
+            const worksEl = document.getElementById("works");
+            if (worksEl) worksEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const category = btn.getAttribute("data-category");
+            selectCategory(category, { scrollToWorks: true });
+        });
+    });
+
+    categoryBackBtn.addEventListener("click", () => {
+        selectCategory("all", { scrollToWorks: true });
+        const allTab = document.querySelector('.folder-tab[data-category="all"]');
+        if (allTab) allTab.focus({ preventScroll: true });
+    });
+
+    // Modal Detail Karya
     function openModal(id) {
-        const project = worksData.find(work => work.id === id);
+        const project = getPublishedWorks().find(work => Number(work.id) === id);
         if (!project) return;
 
-        // Isi Teks
-        modalTitle.textContent = project.title;
-        modalCategory.textContent = project.category.toUpperCase();
-        modalYear.textContent = project.year;
-        modalDesc.textContent = project.description;
+        const images = Array.isArray(project.images) ? project.images : [];
+        modalTitle.textContent = project.title || "";
+        modalCategory.textContent = (project.category || "").toUpperCase();
+        modalYear.textContent = project.year || "";
+        modalDesc.textContent = project.description || "";
+        modalDesc.hidden = !project.description;
+        modalIndex.textContent = `${String(project.id).padStart(2, "0")} / ${(project.category || "").toUpperCase()}`;
 
-        // Isi Slider Gambar
         modalSlider.innerHTML = "";
-        project.images.forEach(imgUrl => {
-            const slide = `<div class="slide-item"><img src="${imgUrl}" alt="${project.title}"></div>`;
+        images.forEach((imgUrl, idx) => {
+            const slide = `
+                <div class="slide-item">
+                    <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(project.title)} — ${idx + 1}" loading="lazy" decoding="async">
+                </div>
+            `;
             modalSlider.insertAdjacentHTML("beforeend", slide);
         });
 
-        // Tampilkan teks "SWIPE" jika gambar lebih dari 1
-        scrollHint.style.display = project.images.length > 1 ? "block" : "none";
-
-        // Tampilkan Modal
-        modal.classList.add("active");
-        document.body.style.overflow = "hidden"; // Kunci scroll layar belakang
+        scrollHint.style.display = images.length > 1 ? "block" : "none";
+        modal.showModal();
+        modal.scrollTop = 0;
     }
 
-    // Tutup Modal
     closeModalBtn.addEventListener("click", () => {
-        modal.classList.remove("active");
-        document.body.style.overflow = "auto"; // Buka kunci scroll
+        modal.close();
     });
 
-    // Filter Logic
-    filterButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-            filterButtons.forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-
-            const selectedCategory = btn.getAttribute("data-category");
-            if (selectedCategory === "all") {
-                renderGallery(worksData);
-            } else {
-                const filtered = worksData.filter(work => work.category === selectedCategory);
-                renderGallery(filtered);
-            }
+    // Fallback klik di luar dialog untuk browser tanpa closedby
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutside = (e, dialog) => {
+            const r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        modal.addEventListener("pointerdown", e => {
+            pressedOutside = isOutside(e, modal);
         });
+        modal.addEventListener("pointerup", e => {
+            if (pressedOutside && isOutside(e, modal)) modal.close();
+        });
+    }
+
+    // Fallback IntersectionObserver untuk tombol ↑ TOP & border sticky kategori (Safari/Firefox)
+    if ("IntersectionObserver" in window) {
+        if (scrollSentinel) {
+            const topObserver = new IntersectionObserver(entries => {
+                document.body.classList.toggle("is-scrolled", !entries[0].isIntersecting);
+            }, { threshold: 0 });
+            topObserver.observe(scrollSentinel);
+        }
+
+        if (heroSection && categorySticky) {
+            const stuckObserver = new IntersectionObserver(entries => {
+                categorySticky.classList.toggle("is-stuck", !entries[0].isIntersecting);
+            }, { threshold: 0, rootMargin: "-44px 0px 0px 0px" });
+            stuckObserver.observe(heroSection);
+        }
+    }
+
+    scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
     });
+
+    // Animasi pembuka: text scramble/decode berirama (~2.3 detik, ritme tek-tek-tek)
+    function runHeadlineScramble() {
+        const headlineCursor = document.getElementById("headline-cursor");
+        const revealCursor = () => {
+            if (headlineCursor) headlineCursor.classList.add("is-ready");
+        };
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            revealCursor();
+            return;
+        }
+
+        const targets = [...document.querySelectorAll("[data-scramble]")];
+        if (targets.length === 0) {
+            revealCursor();
+            return;
+        }
+
+        const UPPER_POOL = "ABCDEFGHJKLMNPRSTUVWXYZ";
+        const LOWER_POOL = "abcdefghkmnorstuvwxyz0123456789";
+        const INITIAL_DELAY = 260;  // Scramble awal sebentar sebelum huruf pertama terkunci
+        const LOCK_INTERVAL = 170;  // Satu huruf terkunci tiap ~170ms (total ~2.3 detik untuk 12 huruf)
+        const STEP_MS = 65;         // Ritme ganti karakter acak (tek-tek-tek)
+
+        const words = targets.map(el => el.getAttribute("data-scramble") || "");
+        const totalChars = words.reduce((sum, w) => sum + w.length, 0);
+        const totalDuration = INITIAL_DELAY + totalChars * LOCK_INTERVAL;
+        const startTime = performance.now();
+        let lastStepTime = -STEP_MS;
+        let currentGlyphs = words.map(w => [...w]);
+
+        targets.forEach(el => el.setAttribute("aria-hidden", "true"));
+
+        function randomGlyph(ch) {
+            const pool = ch === ch.toUpperCase() && ch !== ch.toLowerCase() ? UPPER_POOL : LOWER_POOL;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function tick(now) {
+            const elapsed = now - startTime;
+            const lockedCount = elapsed < INITIAL_DELAY
+                ? 0
+                : Math.min(totalChars, Math.floor((elapsed - INITIAL_DELAY) / LOCK_INTERVAL) + 1);
+
+            const shouldStep = now - lastStepTime >= STEP_MS;
+            if (shouldStep) lastStepTime = now;
+
+            let globalIdx = 0;
+            targets.forEach((el, wordIdx) => {
+                const finalText = words[wordIdx];
+                const glyphs = currentGlyphs[wordIdx];
+                let out = "";
+
+                for (let i = 0; i < finalText.length; i++) {
+                    const ch = finalText[i];
+                    if (ch === " " || globalIdx < lockedCount) {
+                        out += ch;
+                    } else {
+                        if (shouldStep || !glyphs[i] || glyphs[i] === ch) {
+                            glyphs[i] = randomGlyph(ch);
+                        }
+                        out += glyphs[i];
+                    }
+                    globalIdx++;
+                }
+                el.textContent = out;
+            });
+
+            if (elapsed < totalDuration && lockedCount < totalChars) {
+                requestAnimationFrame(tick);
+            } else {
+                targets.forEach((el, wordIdx) => {
+                    el.textContent = words[wordIdx];
+                    el.removeAttribute("aria-hidden");
+                });
+                revealCursor();
+            }
+        }
+
+        requestAnimationFrame(tick);
+    }
 
     // Inisiasi awal
-    renderGallery(worksData);
+    selectCategory("all");
+    runHeadlineScramble();
 });
