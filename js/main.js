@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .replace(/'/g, "&#39;");
     }
 
-    // Render Galeri
+    // Render Galeri dengan Masonry Flexbox
     function renderGallery(items) {
         galleryGrid.innerHTML = "";
         worksCount.textContent = `${String(items.length).padStart(2, "0")} ITEMS`;
@@ -75,16 +75,18 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        items.forEach(item => {
+        const colCount = getColumnCount();
+        const columns = Array.from({ length: colCount }, () => []);
+
+        items.forEach((item, idx) => {
             const coverImage = Array.isArray(item.images) && item.images.length > 0 ? item.images[0] : "";
-            const ratioClass = getRatioClass(item.canvas);
             const title = escapeHTML(item.title);
             const year = escapeHTML(item.year);
             const category = escapeHTML(item.category);
 
             const cardHTML = `
                 <button type="button" class="card" data-id="${escapeHTML(item.id)}">
-                    <div class="card-img-wrapper ${ratioClass}">
+                    <div class="card-img-wrapper">
                         <img src="${escapeHTML(coverImage)}" alt="${title}" loading="lazy" decoding="async">
                     </div>
                     <div class="card-info">
@@ -96,7 +98,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                 </button>
             `;
-            galleryGrid.insertAdjacentHTML("beforeend", cardHTML);
+
+            columns[idx % colCount].push(cardHTML);
+        });
+
+        columns.forEach(colItems => {
+            const col = document.createElement("div");
+            col.className = "masonry-col";
+            col.innerHTML = colItems.join("");
+            galleryGrid.appendChild(col);
         });
 
         galleryGrid.querySelectorAll(".card").forEach(card => {
@@ -105,6 +115,24 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
     }
+
+    function getColumnCount() {
+        const width = window.innerWidth;
+        if (width > 1024) return 3;
+        if (width > 640) return 2;
+        return 1;
+    }
+
+    let resizeTimeout;
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            const activeTab = document.querySelector(".folder-tab.active");
+            if (activeTab) {
+                selectCategory(activeTab.getAttribute("data-category"));
+            }
+        }, 300);
+    });
 
     // Pilih kategori & tampilkan/sembunyikan tombol ← BACK
     function selectCategory(category, { scrollToWorks = false } = {}) {
@@ -165,8 +193,14 @@ document.addEventListener("DOMContentLoaded", () => {
         modalSlider.innerHTML = "";
         images.forEach((imgUrl, idx) => {
             const slide = `
-                <div class="slide-item">
-                    <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(project.title)} — ${idx + 1}" loading="lazy" decoding="async">
+                <div class="slide-item" data-slide-index="${idx}">
+                    <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(project.title)} — ${idx + 1}" loading="lazy" decoding="async" draggable="false" data-img-index="${idx}">
+                    <div class="zoom-controls">
+                        <button type="button" class="zoom-btn zoom-out" data-action="out">−</button>
+                        <button type="button" class="zoom-btn zoom-reset" data-action="reset">100%</button>
+                        <button type="button" class="zoom-btn zoom-in" data-action="in">+</button>
+                        <button type="button" class="zoom-btn zoom-rotate" data-action="rotate">↺</button>
+                    </div>
                 </div>
             `;
             modalSlider.insertAdjacentHTML("beforeend", slide);
@@ -175,6 +209,132 @@ document.addEventListener("DOMContentLoaded", () => {
         scrollHint.style.display = images.length > 1 ? "block" : "none";
         modal.showModal();
         modal.scrollTop = 0;
+        initDragScroll();
+        initInlineZoom();
+    }
+
+    function initDragScroll() {
+        let isDragging = false;
+        let startX = 0;
+        let scrollLeft = 0;
+
+        modalSlider.addEventListener("mousedown", (e) => {
+            if (e.target.closest(".zoom-controls") || e.target.tagName === "IMG") return;
+            isDragging = true;
+            startX = e.pageX - modalSlider.offsetLeft;
+            scrollLeft = modalSlider.scrollLeft;
+            modalSlider.classList.add("is-dragging");
+        });
+
+        modalSlider.addEventListener("mouseleave", () => {
+            isDragging = false;
+            modalSlider.classList.remove("is-dragging");
+        });
+
+        modalSlider.addEventListener("mouseup", () => {
+            isDragging = false;
+            modalSlider.classList.remove("is-dragging");
+        });
+
+        modalSlider.addEventListener("mousemove", (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            const x = e.pageX - modalSlider.offsetLeft;
+            const walk = (x - startX) * 1.5;
+            modalSlider.scrollLeft = scrollLeft - walk;
+        });
+    }
+
+    function initInlineZoom() {
+        const slides = modalSlider.querySelectorAll(".slide-item");
+        
+        slides.forEach(slide => {
+            const img = slide.querySelector("img");
+            const controls = slide.querySelector(".zoom-controls");
+            
+            let scale = 1;
+            let posX = 0;
+            let posY = 0;
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+
+            function updateTransform() {
+                img.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+                img.classList.toggle("is-zoomed", scale > 1);
+                const resetBtn = controls.querySelector(".zoom-reset");
+                if (resetBtn) resetBtn.textContent = `${Math.round(scale * 100)}%`;
+            }
+
+            function resetZoom() {
+                scale = 1;
+                posX = 0;
+                posY = 0;
+                updateTransform();
+            }
+
+            function setScale(newScale) {
+                scale = Math.max(1, Math.min(3.5, newScale));
+                if (scale === 1) {
+                    posX = 0;
+                    posY = 0;
+                }
+                updateTransform();
+            }
+
+            controls.addEventListener("click", (e) => {
+                const btn = e.target.closest(".zoom-btn");
+                if (!btn) return;
+                
+                const action = btn.getAttribute("data-action");
+                if (action === "in") setScale(scale + 0.5);
+                if (action === "out") setScale(scale - 0.5);
+                if (action === "reset" || action === "rotate") resetZoom();
+            });
+
+            img.addEventListener("mousedown", (e) => {
+                if (scale <= 1) return;
+                e.preventDefault();
+                isDragging = true;
+                startX = e.clientX - posX;
+                startY = e.clientY - posY;
+                img.classList.add("is-dragging");
+            });
+
+            img.addEventListener("mousemove", (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                posX = e.clientX - startX;
+                posY = e.clientY - startY;
+                updateTransform();
+            });
+
+            img.addEventListener("mouseup", () => {
+                isDragging = false;
+                img.classList.remove("is-dragging");
+            });
+
+            img.addEventListener("mouseleave", () => {
+                isDragging = false;
+                img.classList.remove("is-dragging");
+            });
+
+            img.addEventListener("touchstart", (e) => {
+                if (scale <= 1 || e.touches.length !== 1) return;
+                const touch = e.touches[0];
+                startX = touch.clientX - posX;
+                startY = touch.clientY - posY;
+            }, { passive: true });
+
+            img.addEventListener("touchmove", (e) => {
+                if (scale <= 1 || e.touches.length !== 1) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                posX = touch.clientX - startX;
+                posY = touch.clientY - startY;
+                updateTransform();
+            }, { passive: false });
+        });
     }
 
     closeModalBtn.addEventListener("click", () => {
@@ -299,15 +459,15 @@ document.addEventListener("DOMContentLoaded", () => {
         requestAnimationFrame(tick);
     }
 
-    // Animasi idle: scramble random kata setelah idle 8 detik
+    // Animasi idle: scramble random kata setelah idle 4 detik
     function startIdleScramble() {
         const targets = [...document.querySelectorAll("[data-scramble]")];
         if (targets.length === 0) return;
 
         const UPPER_POOL = "ABCDEFGHJKLMNPRSTUVWXYZ";
         const LOWER_POOL = "abcdefghkmnorstuvwxyz0123456789";
-        const IDLE_DELAY = 8000;        // Idle 8 detik
-        const SCRAMBLE_DURATION = 1200; // Scramble selama 1.2 detik
+        const IDLE_DELAY = 4000;        // Idle 4 detik
+        const SCRAMBLE_DURATION = 1000; // Scramble selama 1.2 detik
         const STEP_MS = 50;
 
         let idleTimer = null;
