@@ -726,7 +726,7 @@ body.is-scrolled .scroll-top-btn {
 
 @media (max-width: 640px) {
     .gallery-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .folder-tab {

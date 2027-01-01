@@ -299,7 +299,97 @@ document.addEventListener("DOMContentLoaded", () => {
         requestAnimationFrame(tick);
     }
 
+    // Animasi idle: scramble random kata setelah idle 8 detik
+    function startIdleScramble() {
+        const targets = [...document.querySelectorAll("[data-scramble]")];
+        if (targets.length === 0) return;
+
+        const UPPER_POOL = "ABCDEFGHJKLMNPRSTUVWXYZ";
+        const LOWER_POOL = "abcdefghkmnorstuvwxyz0123456789";
+        const IDLE_DELAY = 8000;        // Idle 8 detik
+        const SCRAMBLE_DURATION = 1200; // Scramble selama 1.2 detik
+        const STEP_MS = 50;
+
+        let idleTimer = null;
+        let isScrambling = false;
+
+        function randomGlyph(ch) {
+            const pool = ch === ch.toUpperCase() && ch !== ch.toLowerCase() ? UPPER_POOL : LOWER_POOL;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function scrambleRandomWords() {
+            if (isScrambling) return;
+            isScrambling = true;
+
+            // Random: pilih 1 kata, 2 kata, atau semua kata
+            const options = [
+                [targets[0]],                    // "WORK" saja
+                [targets[1]],                    // "ARCHIVE" saja
+                [targets[0], targets[1]]         // Kedua kata
+            ];
+            const selectedTargets = options[Math.floor(Math.random() * options.length)];
+
+            const scrambleData = selectedTargets.map(target => ({
+                element: target,
+                finalText: target.getAttribute("data-scramble") || "",
+                glyphs: []
+            }));
+
+            const startTime = performance.now();
+            let lastStepTime = -STEP_MS;
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                const shouldStep = now - lastStepTime >= STEP_MS;
+                if (shouldStep) lastStepTime = now;
+
+                if (elapsed < SCRAMBLE_DURATION) {
+                    if (shouldStep) {
+                        scrambleData.forEach(data => {
+                            let out = "";
+                            for (let i = 0; i < data.finalText.length; i++) {
+                                const ch = data.finalText[i];
+                                if (ch === " ") {
+                                    out += ch;
+                                } else {
+                                    out += randomGlyph(ch);
+                                }
+                            }
+                            data.element.textContent = out;
+                        });
+                    }
+                    requestAnimationFrame(tick);
+                } else {
+                    // Kembalikan ke teks asli
+                    scrambleData.forEach(data => {
+                        data.element.textContent = data.finalText;
+                    });
+                    isScrambling = false;
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                scrambleRandomWords();
+                resetIdleTimer();
+            }, IDLE_DELAY);
+        }
+
+        // Reset timer saat ada interaksi
+        ["mousemove", "mousedown", "keydown", "scroll", "touchstart"].forEach(event => {
+            document.addEventListener(event, resetIdleTimer, { passive: true });
+        });
+
+        resetIdleTimer();
+    }
+
     // Inisiasi awal
     selectCategory("all");
     runHeadlineScramble();
+    startIdleScramble();
 });

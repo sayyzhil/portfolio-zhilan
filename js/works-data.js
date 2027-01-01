@@ -5,7 +5,7 @@ const worksData = [
         "category": "social",
         "canvas": "1080:1350",
         "year": "2026",
-        "status": "published",
+        "status": "archived",
         "images": [
             "images/works/carousel-awaskbgo-01.jpg",
             "images/works/carousel-awaskbgo-02.jpg",
